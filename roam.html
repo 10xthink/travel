@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roam — Less screen. More world.</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-alt: #F2ECE1;
+      --surface: #FFFFFF;
+      --border: #E6DFD5;
+      --border-strong: #D4C8B8;
+      --text: #1E293B;
+      --text-muted: #5C6275;
+      --text-soft: #878DA0;
+      --primary: #2D6A4F;
+      --primary-hover: #245740;
+      --primary-soft: #E9F3EE;
+      --ocean: #1D70A2;
+      --ocean-soft: #E0F2FE;
+      --coral: #E07A5F;
+      --coral-soft: #FDECE7;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --wa-green: #25D366;
+      --wa-green-hover: #1EBE5D;
+      --danger: #C44536;
+      --danger-soft: #FCECE9;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 6px rgba(30, 41, 59, 0.04), 0 1px 2px rgba(30, 41, 59, 0.03);
+      --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.07);
+      --shadow-lg: 0 20px 48px rgba(30, 41, 59, 0.16);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Warm Coastal Postcard Header */
+    .postcard-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(125deg, #FEF4E4 0%, #E4F3FC 55%, #DCF3E3 100%);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.08);
+      box-shadow: 0 4px 18px rgba(30, 41, 59, 0.05);
+      overflow: hidden;
+    }
+
+    .postcard-art {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 390px;
+      max-width: 60%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.65;
+      z-index: 0;
+    }
+
+    .header-inner { position: relative; z-index: 1; }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--ocean));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 112, 162, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.48rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #0F2922;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.94);
+      color: #B45309;
+      border: 1px solid #FDE68A;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .phase-pill.during { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
+    .phase-pill.after { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      margin: 2px 0 11px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.18s var(--ease);
+    }
+    .tab-btn:hover { color: #0F172A; background: rgba(255, 255, 255, 0.65); }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .tab-count {
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: #E2E8F0;
+      color: #475569;
+      font-weight: 800;
+    }
+    .tab-btn.active .tab-count { background: var(--primary-soft); color: var(--primary); }
+
+    /* Main Content & Banners */
+    .main-content { padding: 14px 0 36px; }
+
+    .trip-phase-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .trip-phase-banner.phase-before { background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%); border-color: #FDE68A; }
+    .trip-phase-banner.phase-during { background: linear-gradient(135deg, #E0F2FE 0%, #ECFDF5 100%); border-color: #7DD3FC; }
+    .trip-phase-banner.phase-after  { background: linear-gradient(135deg, #DCFCE7 0%, #FEF3C7 100%); border-color: #86EFAC; }
+
+    .phase-info { flex: 1 1 220px; min-width: 0; }
+    .phase-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .phase-tag {
+      font-size: 0.63rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--text);
+      color: #fff;
+    }
+    .phase-before .phase-tag { background: #B45309; }
+    .phase-during .phase-tag { background: #0369A1; }
+    .phase-after .phase-tag { background: #166534; }
+    .phase-headline { font-size: 0.93rem; font-weight: 800; color: var(--text); }
+    .phase-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .phase-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(30, 41, 59, 0.08);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .phase-progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--ocean), var(--primary));
+      transition: width 0.35s var(--ease);
+    }
+    .phase-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .micro-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .banner-welcome { background: linear-gradient(135deg, #FEF3C7 0%, #E0F2FE 100%); border: 1px solid #FDE68A; color: #78350F; }
+    .banner-nudge { background: var(--primary-soft); border: 1px solid #B7E4C7; color: var(--primary); }
+    .banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .banner-close { background: transparent; border: none; color: inherit; font-size: 1.2rem; line-height: 1; padding: 2px 6px; opacity: 0.7; }
+    .banner-close:hover { opacity: 1; }
+
+    /* Shared Panels & Buttons */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.16s var(--ease);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ocean { background: var(--ocean); color: #fff; }
+    .btn-ocean:hover { filter: brightness(0.93); }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-coral:hover { filter: brightness(0.93); }
+    .btn-surprise { background: linear-gradient(135deg, var(--amber), var(--coral)); color: #fff; box-shadow: 0 3px 10px rgba(224, 122, 95, 0.28); }
+    .btn-games { background: linear-gradient(135deg, #6366F1, #1D70A2); color: #fff; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.25); }
+    .btn-whatsapp { background: var(--wa-green); color: #0B2E19; font-weight: 800; }
+    .btn-whatsapp:hover { background: var(--wa-green-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--bg-alt); }
+    .btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: #F3CBC4; }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; }
+    .btn-xs { padding: 4px 9px; font-size: 0.72rem; border-radius: var(--radius-pill); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 3px rgba(29, 112, 162, 0.14);
+    }
+    .textarea { resize: vertical; min-height: 62px; }
+
+    /* Explore Slim Bar & Collapsible Filter Drawer */
+    .search-row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+    .search-box { position: relative; flex: 1 1 auto; min-width: 0; }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .search-box .input { padding-left: 36px; height: 40px; }
+
+    .filter-toggle-btn {
+      height: 40px;
+      padding: 0 13px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.16s var(--ease);
+    }
+    .filter-toggle-btn:hover { background: var(--bg-alt); }
+    .filter-toggle-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .filter-toggle-btn.has-filters { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .filter-toggle-btn.active.has-filters { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .filter-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.25s var(--ease), opacity 0.2s ease;
+    }
+    .filter-drawer.open { grid-template-rows: 1fr; opacity: 1; }
+    .filter-drawer-inner { overflow: hidden; }
+    .filter-drawer-pad { padding-top: 12px; margin-top: 10px; border-top: 1px dashed var(--border); }
+    .filter-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .btn-reset-link { border: none; background: transparent; color: var(--danger); font-size: 0.75rem; font-weight: 700; padding: 2px 4px; text-decoration: underline; }
+
+    .chip-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-soft);
+      margin: 11px 0 5px 2px;
+    }
+    .chip-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+
+    .chip {
+      border: 1px solid transparent;
+      background: var(--bg-alt);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s var(--ease);
+    }
+    .chip.active { box-shadow: 0 2px 8px rgba(30, 41, 59, 0.16); transform: translateY(-1px); }
+
+    .rc-ocean  { --rc: #1D70A2; --rbg: #E0F2FE; }
+    .rc-forest { --rc: #2D6A4F; --rbg: #DCFCE7; }
+    .rc-coral  { --rc: #E07A5F; --rbg: #FDECE7; }
+    .rc-amber  { --rc: #D97706; --rbg: #FEF3C7; }
+
+    .chip[class*="rc-"] { background: var(--rbg); color: var(--rc); }
+    .chip[class*="rc-"].active,
+    .chip[data-region="ALL"].active { background: var(--rc, var(--text)); color: #fff; }
+    .chip-tag { background: var(--bg); border-color: var(--border-strong); color: var(--text-muted); }
+    .chip-tag.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .explore-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .segmented-mini {
+      display: inline-flex;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg-mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .seg-mini-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .toolbar-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .results-meta { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+
+    /* Pack Switcher Row (shown only when >1 pack exists) */
+    .pack-switcher-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      margin-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .pack-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s var(--ease);
+    }
+    .pack-pill:hover { background: var(--bg-alt); color: var(--text); }
+    .pack-pill.active {
+      background: var(--ocean);
+      border-color: var(--ocean);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(29, 112, 162, 0.25);
+    }
+    .pack-pill-add {
+      background: var(--primary-soft);
+      border-color: #B7E4C7;
+      color: var(--primary);
+    }
+    .pack-pill-add:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .pack-del-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(30, 41, 59, 0.12);
+      color: inherit;
+      font-size: 0.78rem;
+      line-height: 1;
+      padding: 0;
+      margin-left: 2px;
+      cursor: pointer;
+    }
+    .pack-pill.active .pack-del-btn { background: rgba(255, 255, 255, 0.26); color: #FFFFFF; }
+    .pack-del-btn:hover { background: var(--danger); color: #FFFFFF; }
+
+    /* Place Cards */
+    .places-grid { display: flex; flex-direction: column; gap: 10px; }
+
+    .place-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--rc, var(--primary));
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .place-card:hover { box-shadow: var(--shadow-md); }
+    .place-card.done { background: #F7FBF8; }
+    .place-card.highlight-surprise { animation: surprisePulse 1.5s var(--ease); box-shadow: 0 0 0 3px var(--amber), var(--shadow-md); }
+
+    @keyframes surprisePulse {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.015); }
+      55% { transform: scale(1); }
+    }
+
+    .place-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 15px; cursor: pointer; }
+    .place-main { flex: 1; min-width: 0; }
+    .place-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .place-name { margin: 0; font-size: 0.98rem; font-weight: 800; color: var(--text); letter-spacing: -0.015em; }
+    .place-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-alt);
+      color: var(--text-muted);
+    }
+    .pill-region { background: var(--rbg, var(--ocean-soft)); color: var(--rc, var(--ocean)); }
+    .pill-hint { background: var(--amber-soft); color: #92400E; }
+
+    .passport-stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 8px;
+      border: 2px solid #15803D;
+      border-radius: 5px;
+      color: #15803D;
+      background: rgba(220, 252, 231, 0.78);
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      transform: rotate(-7deg);
+      white-space: nowrap;
+    }
+    .passport-stamp.thump { animation: stampThump 0.36s var(--ease); }
+
+    @keyframes stampThump {
+      0%   { opacity: 0; transform: scale(2.1) rotate(-18deg); }
+      60%  { opacity: 1; transform: scale(0.92) rotate(-5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-7deg); }
+    }
+    .passport-stamp-date { font-size: 0.54rem; font-weight: 800; opacity: 0.92; }
+
+    .card-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s var(--ease);
+    }
+    .icon-btn:hover { background: var(--bg-alt); color: var(--text); }
+    .icon-btn.check-btn.done { background: var(--primary); color: #fff; }
+    .icon-btn.check-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .icon-btn.dir-btn:hover { background: var(--ocean-soft); color: var(--ocean); }
+    .icon-btn.plan-btn:hover { background: var(--coral-soft); color: var(--coral); }
+
+    .place-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.25s var(--ease), opacity 0.2s ease;
+      background: #FCF9F5;
+    }
+    .place-card.open .place-drawer { grid-template-rows: 1fr; opacity: 1; border-top: 1px dashed var(--border); }
+    .place-drawer-inner { overflow: hidden; padding: 0 15px; }
+    .place-card.open .place-drawer-inner { padding: 13px 15px 15px; }
+    .drawer-desc { margin: 0 0 8px; font-size: 0.86rem; color: var(--text-muted); }
+    .drawer-fee-note { margin: 0 0 11px; font-size: 0.76rem; color: var(--ocean); font-weight: 700; }
+    .ideas-heading { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary); margin: 0 0 7px; }
+    .ideas-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 7px; margin-bottom: 12px; }
+    .idea-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px; font-size: 0.8rem; }
+    .idea-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+    .idea-tag { font-size: 0.63rem; font-weight: 800; text-transform: uppercase; color: var(--ocean); background: var(--ocean-soft); padding: 1px 6px; border-radius: var(--radius-pill); }
+
+    .journal-grid { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding-top: 11px; border-top: 1px dashed var(--border); }
+    .date-with-clear { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .date-hint { font-size: 0.72rem; color: var(--text-soft); margin-top: 3px; display: block; font-style: italic; }
+    .field label { display: block; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+
+    /* Shared Accordion Header */
+    .accordion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .accordion-head {
+      width: 100%;
+      border: none;
+      background: var(--bg-alt);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+    .accordion-body { padding: 15px 16px; border-top: 1px solid var(--border); }
+    .accordion-card.collapsed .accordion-body { display: none; }
+    .chevron { transition: transform 0.2s var(--ease); color: var(--text-muted); flex-shrink: 0; }
+    .accordion-card.collapsed .chevron { transform: rotate(-90deg); }
+
+    .budget-badge {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Planner Tab */
+    .planner-row-2 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(110px, 0.7fr) auto; gap: 12px; align-items: end; margin-top: 12px; }
+    .btn-build-days { height: 40px; padding: 0 18px; }
+
+    .before-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .before-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.75rem; box-shadow: var(--shadow-sm); }
+    .before-item strong { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ocean); margin-bottom: 2px; }
+
+    .segmented { display: inline-flex; background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 4px; gap: 4px; flex-wrap: wrap; }
+    .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 6px 13px; border-radius: var(--radius-pill); font-size: 0.79rem; font-weight: 700; transition: all 0.16s var(--ease); }
+    .seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    /* Trip Budget Mobile Grid */
+    .preset-group { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+    .preset-section { display: flex; flex-direction: column; gap: 5px; }
+    .preset-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .preset-row-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .preset-current-val { font-size: 0.75rem; font-weight: 800; color: var(--ocean); font-variant-numeric: tabular-nums; }
+    .preset-helper { font-size: 0.72rem; color: var(--text-soft); margin: -2px 0 2px; }
+
+    .preset-grid { display: grid; gap: 6px; width: 100%; }
+    .preset-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .preset-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .preset-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .preset-btn {
+      min-height: 38px;
+      padding: 6px 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      font-size: 0.73rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transition: all 0.16s var(--ease);
+    }
+    .preset-btn:hover { background: var(--ocean-soft); border-color: var(--ocean); color: var(--ocean); }
+    .preset-btn.active {
+      background: var(--ocean);
+      border-color: var(--ocean);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(29, 112, 162, 0.25);
+    }
+
+    .budget-group-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; margin-bottom: 10px; }
+    .budget-costs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .budget-totals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid #C4DFCF;
+      color: var(--primary);
+      text-align: center;
+    }
+    .budget-totals span { font-size: 0.88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .budget-totals #b-per-text { border-left: 1px solid #B7E4C7; padding-left: 8px; }
+
+    .planner-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #EBF5F0 0%, #EAF3FA 100%);
+      border: 1px solid #CFE3DA;
+    }
+    .planner-action-bar h2 { margin: 0; font-size: 0.96rem; font-weight: 800; }
+    .planner-action-bar p { margin: 2px 0 0; font-size: 0.77rem; color: var(--text-muted); }
+    .share-group { display: inline-flex; align-items: center; gap: 7px; }
+
+    /* Boarding-Pass Collapsible Day Cards */
+    .days-list { display: flex; flex-direction: column; gap: 12px; }
+    .boarding-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .boarding-toggle {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #E0F2FE 0%, #DCFCE7 100%);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+    .boarding-toggle-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .stub-pill {
+      background: var(--ocean);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .boarding-title-text { font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .boarding-card.collapsed .boarding-main { display: none; }
+    .boarding-card.collapsed .chevron { transform: rotate(-90deg); }
+    .boarding-main { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed #CBD5E1; }
+
+    .day-label-input { font-size: 0.92rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; width: 100%; }
+    .stop-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); }
+    .stop-index { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .stop-info { flex: 1; min-width: 0; }
+    .stop-title { font-size: 0.9rem; font-weight: 700; }
+    .stop-note-input { width: 100%; margin-top: 5px; padding: 5px 9px; border-radius: 7px; border: 1px dashed var(--border-strong); background: #fff; font-size: 0.78rem; color: var(--text-muted); }
+    .stop-actions { display: flex; flex-direction: column; gap: 2px; }
+    .mini-icon-btn { width: 26px; height: 24px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .mini-icon-btn:hover { background: var(--bg-alt); color: var(--text); }
+    .day-add-row { display: flex; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+    .day-add-row .select { flex: 1 1 200px; }
+    .day-empty { padding: 14px; border-radius: var(--radius-sm); border: 1.5px dashed var(--border-strong); text-align: center; font-size: 0.82rem; color: var(--text-soft); }
+
+    /* Checklist & Host Checklist */
+    .emergency-card { background: linear-gradient(135deg, #FEF2F2 0%, #FFF7ED 100%); border: 1px solid #FECACA; border-left: 5px solid #DC2626; border-radius: var(--radius-lg); padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
+    .emergency-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+    .triple-zero-badge { padding: 4px 12px; border-radius: 8px; background: #DC2626; color: #fff; font-size: 0.98rem; font-weight: 900; letter-spacing: 0.04em; }
+    .emergency-tip { font-size: 0.8rem; color: #7F1D1D; font-weight: 600; }
+    .meeting-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .meeting-row .input { flex: 1 1 200px; background: #fff; border-color: #FCA5A5; }
+
+    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 800; margin: 12px 0 6px; }
+    .pack-cheer { color: var(--primary); }
+    .progress-track { width: 100%; height: 11px; border-radius: var(--radius-pill); background: var(--bg-alt); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--amber), var(--ocean), var(--primary)); width: 0%; transition: width 0.35s var(--ease); }
+
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: var(--radius-sm); }
+    .check-row:hover { background: var(--bg); }
+    .check-row.done .check-text { text-decoration: line-through; color: var(--text-soft); }
+    .checkbox-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .checkbox-btn.checked { background: var(--primary); border-color: var(--primary); }
+    .check-text { flex: 1; font-size: 0.88rem; }
+    .check-sub { display: block; font-size: 0.76rem; color: var(--text-muted); margin-top: 1px; }
+    .add-check-form { display: flex; gap: 7px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+    .host-checklist-card { border-left: 4px solid var(--ocean); }
+    .host-checklist-card .accordion-head { background: linear-gradient(135deg, #F0F9FF 0%, #F5F3FF 100%); }
+    .host-badge { background: var(--ocean-soft); color: var(--ocean); font-weight: 800; }
+
+    /* Footer */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-alt);
+      padding: 18px 0 28px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(30, 41, 59, 0.48); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-header { padding: 14px 18px; background: var(--bg-alt); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { margin: 0; font-size: 1rem; font-weight: 800; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .box { padding: 13px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg); }
+    .box h3 { margin: 0 0 4px; font-size: 0.9rem; font-weight: 800; }
+    .box p { margin: 0 0 9px; font-size: 0.79rem; color: var(--text-muted); }
+
+    .game-spotlight { background: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 100%); border: 1.5px solid #A5B4FC; border-radius: var(--radius-md); padding: 12px 14px; }
+    .game-spotlight-label { font-size: 0.64rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #4338CA; margin-bottom: 3px; }
+    .games-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .game-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid #6366F1; border-radius: var(--radius-sm); padding: 9px 12px; }
+    .game-card.picked { background: #EEF2FF; border-color: #6366F1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
+    .game-card-title { font-size: 0.89rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .game-card-rule { font-size: 0.79rem; color: var(--text-muted); line-height: 1.4; }
+
+    .tag-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-check { display: inline-flex; align-items: center; gap: 5px; font-size: 0.79rem; font-weight: 600; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 4px 10px; cursor: pointer; }
+
+    .past-trip-item { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--ocean); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
+    .past-trip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: 8px; width: 92%; max-width: 390px; pointer-events: none; }
+    .toast { background: var(--text); color: #fff; padding: 10px 15px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: 0.83rem; font-weight: 600; text-align: center; opacity: 0; transform: translateY(8px); transition: all 0.24s var(--ease); }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--primary); }
+    .toast.error { background: var(--danger); }
+
+    @media (max-width: 720px) {
+      .before-strip { grid-template-columns: 1fr 1fr; }
+      .planner-row-2 { grid-template-columns: 1fr 1fr; }
+      .btn-build-days { grid-column: 1 / -1; width: 100%; }
+      .budget-group-row { grid-template-columns: 1fr 1fr; }
+      .budget-costs-grid { grid-template-columns: 1fr 1fr; }
+      .journal-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .preset-grid-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .preset-grid-5 .preset-btn:nth-child(-n+3) { grid-column: span 2; }
+      .preset-grid-5 .preset-btn:nth-child(n+4) { grid-column: span 3; }
+      .preset-btn { font-size: 0.72rem; padding: 6px 3px; }
+    }
+    @media (max-width: 520px) {
+      .tab-count { display: none; }
+      .planner-row-2 { grid-template-columns: 1fr; }
+      .before-strip { grid-template-columns: 1fr; }
+      .postcard-art { opacity: 0.35; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Warm Sunrise Coastal Postcard Header -->
+  <header class="postcard-header">
+    <svg class="postcard-art" viewBox="0 0 380 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="280" cy="64" r="34" fill="#FDE68A" />
+      <circle cx="280" cy="64" r="48" fill="#FEF3C7" opacity="0.52" />
+      <path d="M190 124 L245 68 L292 96 L338 52 L380 92 L380 160 L190 160 Z" fill="#86EFAC" opacity="0.45" />
+      <path d="M115 134 Q175 108 240 130 T380 120 L380 160 L115 160 Z" fill="#38BDF8" opacity="0.34" />
+      <path d="M50 148 Q145 124 240 144 T380 136 L380 160 L50 160 Z" fill="#1D70A2" opacity="0.28" />
+    </svg>
+
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Roam</h1>
+            <p class="brand-sub">Less screen. More world.</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span id="phase-pill" class="phase-pill">Next trip</span>
+          <span id="header-progress-badge" class="progress-badge">0 / 100 stamped</span>
+        </div>
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="Main navigation">
+        <button type="button" class="tab-btn active" data-tab="explore" role="tab" aria-selected="true">
+          Explore <span class="tab-count" id="tab-count-explore">100</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="planner" role="tab" aria-selected="false">
+          Planner <span class="tab-count" id="tab-count-planner">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="checklist" role="tab" aria-selected="false">
+          Checklist <span class="tab-count" id="tab-count-checklist">0%</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="trip-phase-banner" class="trip-phase-banner hidden"></div>
+
+    <div id="welcome-banner" class="micro-banner banner-welcome hidden">
+      <span>Pick a spot. Pack the car. Go.</span>
+      <button id="btn-dismiss-welcome" type="button" class="banner-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div id="backup-nudge" class="micro-banner banner-nudge hidden">
+      <span>3+ memories stamped! Save a backup so they stay safe if you switch phones.</span>
+      <div class="banner-actions">
+        <button id="btn-nudge-export" type="button" class="btn btn-primary btn-xs">Export JSON</button>
+        <button id="btn-dismiss-nudge" type="button" class="banner-close" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: EXPLORE -->
+    <section id="view-explore" role="tabpanel">
+      <div id="pack-switcher-bar" class="pack-switcher-bar hidden" aria-label="Place packs"></div>
+      <div class="panel" style="padding: 11px 13px; margin-bottom: 12px;">
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="search-input" class="input" type="search" placeholder="Search 100 Sydney spots..." />
+          </div>
+          <button id="btn-toggle-filters" type="button" class="filter-toggle-btn" aria-expanded="false" aria-controls="filter-drawer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+            <span id="filter-btn-label">Filter</span>
+          </button>
+        </div>
+
+        <div id="filter-drawer" class="filter-drawer">
+          <div class="filter-drawer-inner">
+            <div class="filter-drawer-pad">
+              <div class="filter-drawer-head">
+                <div class="chip-label" style="margin:0;">Regions (10)</div>
+                <button id="btn-reset-filters" type="button" class="btn-reset-link hidden">Reset filters</button>
+              </div>
+              <div id="region-chips" class="chip-strip"></div>
+
+              <div class="chip-label">Things to Do</div>
+              <div id="tag-chips" class="chip-strip"></div>
+
+              <div class="chip-label">Status</div>
+              <div class="segmented-mini" role="group" aria-label="Status filter">
+                <button type="button" class="seg-mini-btn active" data-status="all">All</button>
+                <button type="button" class="seg-mini-btn" data-status="todo">Unvisited</button>
+                <button type="button" class="seg-mini-btn" data-status="done">Visited</button>
+              </div>
+
+              <div class="explore-toolbar">
+                <div class="toolbar-actions">
+                  <button id="btn-surprise" type="button" class="btn btn-surprise btn-sm">Surprise Me</button>
+                  <button id="btn-open-add" type="button" class="btn btn-primary btn-sm">+ Add Place</button>
+                </div>
+                <span id="results-meta" class="results-meta">100 spots</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="places-container" class="places-grid"></div>
+      <div id="explore-empty" class="day-empty hidden" style="padding:32px 16px;">
+        No matching spots found. Try clearing your filters or switching to "All".
+      </div>
+    </section>
+
+    <!-- TAB 2: PLANNER -->
+    <section id="view-planner" class="hidden" role="tabpanel">
+      <div class="panel">
+        <div class="field">
+          <label for="trip-title-input">Trip Name</label>
+          <input id="trip-title-input" class="input" type="text" placeholder="e.g. Weekend Escape" />
+        </div>
+        <div class="planner-row-2">
+          <div class="field">
+            <label for="trip-start-date">Start Date</label>
+            <div class="date-with-clear">
+              <input id="trip-start-date" class="input" type="date" style="flex:1 1 135px;" />
+              <button id="btn-clear-start-date" type="button" class="btn btn-outline btn-sm">Clear</button>
+              <button id="btn-next-sat" type="button" class="btn btn-outline btn-sm">Next Sat</button>
+            </div>
+            <span id="planner-date-hint" class="date-hint hidden">Pick a date</span>
+          </div>
+          <div class="field">
+            <label for="trip-duration">Days</label>
+            <select id="trip-duration" class="select"></select>
+          </div>
+          <button id="btn-build-days" type="button" class="btn btn-ocean btn-build-days">Build Days</button>
+        </div>
+      </div>
+
+      <div class="before-strip">
+        <div class="before-item"><strong>Leave by</strong>Before 8:30 AM beats beach &amp; park queues.</div>
+        <div class="before-item"><strong>Park gates</strong>Check NPWS lock times (often 6&ndash;8 PM).</div>
+        <div class="before-item"><strong>Toilets &amp; water</strong>Top up bottles before entering parks.</div>
+        <div class="before-item"><strong>Save offline</strong>Download NSW maps before leaving Wi-Fi.</div>
+      </div>
+
+      <!-- Collapsible Food Plan Accordion -->
+      <div id="food-plan-card" class="accordion-card">
+        <button id="btn-toggle-food" type="button" class="accordion-head" aria-expanded="true">
+          <span>Food Plan</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span id="food-plan-badge" class="pill">Esky / Picnic</span>
+            <svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="accordion-body">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">Auto-syncs packing items in Checklist and Food estimate in Trip Budget.</div>
+          <div class="segmented" role="group" aria-label="Food Plan">
+            <button type="button" class="seg-btn food-btn active" data-food="esky">Esky / Picnic</button>
+            <button type="button" class="seg-btn food-btn" data-food="bbq">Public BBQ</button>
+            <button type="button" class="seg-btn food-btn" data-food="cafe">Local Café</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trip Budget Card (EXPANDED by default) -->
+      <div id="budget-card" class="accordion-card">
+        <button id="btn-toggle-budget" type="button" class="accordion-head" aria-expanded="true">
+          <span>Trip Budget</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span id="budget-header-badge" class="budget-badge">$0 total &bull; $0/adult</span>
+            <svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="accordion-body">
+          <div class="preset-group">
+            <div class="preset-section">
+              <div class="preset-section-head">
+                <span class="preset-row-label">Park / Parking</span>
+                <span id="preset-val-park" class="preset-current-val">$0</span>
+              </div>
+              <div class="preset-helper">$0 street/walk &bull; $4&ndash;$12 park or carpark &bull; Pass $0</div>
+              <div class="preset-grid preset-grid-5">
+                <button type="button" class="preset-btn" data-preset="park" data-val="0" data-key="free">$0</button>
+                <button type="button" class="preset-btn" data-preset="park" data-val="4" data-key="4">$4</button>
+                <button type="button" class="preset-btn" data-preset="park" data-val="8" data-key="8">$8</button>
+                <button type="button" class="preset-btn" data-preset="park" data-val="12" data-key="12">$12</button>
+                <button type="button" class="preset-btn" data-preset="park" data-val="0" data-key="pass">Pass ($0)</button>
+              </div>
+            </div>
+            <div class="preset-section">
+              <div class="preset-section-head">
+                <span class="preset-row-label">Food</span>
+                <span id="preset-val-food" class="preset-current-val">$0</span>
+              </div>
+              <div class="preset-grid preset-grid-3">
+                <button type="button" class="preset-btn" data-preset="food" data-val="12">Esky (~$12)</button>
+                <button type="button" class="preset-btn" data-preset="food" data-val="15">BBQ (~$15)</button>
+                <button type="button" class="preset-btn" data-preset="food" data-val="30">Café (~$30)</button>
+              </div>
+            </div>
+            <div class="preset-section">
+              <div class="preset-section-head">
+                <span class="preset-row-label">Fuel</span>
+                <span id="preset-val-fuel" class="preset-current-val">$0</span>
+              </div>
+              <div class="preset-grid preset-grid-2">
+                <button type="button" class="preset-btn" data-preset="fuel" data-val="15">Local ($15)</button>
+                <button type="button" class="preset-btn" data-preset="fuel" data-val="40">Far ($40)</button>
+              </div>
+            </div>
+            <div class="preset-section">
+              <div class="preset-section-head">
+                <span class="preset-row-label">Tolls</span>
+                <span id="preset-val-tolls" class="preset-current-val">$0</span>
+              </div>
+              <div class="preset-grid preset-grid-2">
+                <button type="button" class="preset-btn" data-preset="tolls" data-val="0">Avoid ($0)</button>
+                <button type="button" class="preset-btn" data-preset="tolls" data-val="15">Motorway ($15)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="budget-group-row">
+            <div class="field"><label for="b-adults">Adults</label><input id="b-adults" class="input" type="number" min="1" value="2" /></div>
+            <div class="field"><label for="b-kids">Kids / Teens</label><input id="b-kids" class="input" type="number" min="0" value="0" /></div>
+            <div class="field">
+              <label for="b-split">Split Mode</label>
+              <select id="b-split" class="select">
+                <option value="adults">Split by Adults</option>
+                <option value="everyone">Split by Everyone</option>
+              </select>
+            </div>
+          </div>
+          <div class="budget-costs-grid">
+            <div class="field"><label for="b-fuel">Fuel ($)</label><input id="b-fuel" class="input" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="b-tolls">Tolls ($)</label><input id="b-tolls" class="input" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="b-parking">Park / Parking ($)</label><input id="b-parking" class="input" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="b-food">Food ($)</label><input id="b-food" class="input" type="number" min="0" value="0" /></div>
+          </div>
+          <div class="budget-totals">
+            <span id="b-total-text">Total: $0</span>
+            <span id="b-per-text">Per adult: $0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share Bar -->
+      <div class="panel planner-action-bar">
+        <div>
+          <h2>Boarding-Pass Itinerary</h2>
+          <p>Share offline with your crew or archive when you're done.</p>
+        </div>
+        <div class="toolbar-actions">
+          <div class="share-group">
+            <button id="btn-copy-plan" type="button" class="btn btn-outline btn-sm">Copy as Text</button>
+            <button id="btn-share-wa" type="button" class="btn btn-whatsapp btn-sm">WhatsApp</button>
+          </div>
+          <button id="btn-archive-trip" type="button" class="btn btn-coral btn-sm">Archive Trip</button>
+          <button id="btn-clear-plan" type="button" class="btn btn-soft-danger btn-sm">Clear Plan</button>
+        </div>
+      </div>
+
+      <div id="days-container" class="days-list"></div>
+
+      <!-- Collapsible Past Trips History -->
+      <div id="past-trips-card" class="accordion-card collapsed" style="margin-top:14px;">
+        <button id="btn-toggle-past" type="button" class="accordion-head" aria-expanded="false">
+          <span>Past Trips</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span id="past-trips-count" class="pill">0</span>
+            <svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="accordion-body">
+          <div id="past-trips-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST & CAR GAMES -->
+    <section id="view-checklist" class="hidden" role="tabpanel">
+      <div class="emergency-card">
+        <div class="emergency-top">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="triple-zero-badge">000</span>
+            <span class="emergency-tip">Triple Zero works offline on mobile (uses any carrier in range).</span>
+          </div>
+          <button id="btn-copy-emergency" type="button" class="btn btn-outline btn-sm">Copy Card</button>
+        </div>
+        <div class="meeting-row">
+          <label for="meeting-point-input" style="font-size:0.71rem; font-weight:800; color:#7F1D1D; text-transform:uppercase;">Meeting Point:</label>
+          <input id="meeting-point-input" class="input" type="text" placeholder="e.g. Surf club flagpole / main carpark shelter" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="mode-row">
+          <div class="segmented" role="group" aria-label="Traveler mode">
+            <button type="button" class="seg-btn mode-btn active" data-mode="family">Family</button>
+            <button type="button" class="seg-btn mode-btn" data-mode="individual">Individual</button>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-open-games" type="button" class="btn btn-games btn-sm">Car Games (20)</button>
+            <button id="btn-reset-checklist" type="button" class="btn btn-outline btn-sm">Reset</button>
+          </div>
+        </div>
+        <div class="progress-meta">
+          <span id="pack-meter-text">Pack-Meter: 0 / 0 (0%)</span>
+          <span id="pack-cheer" class="pack-cheer">Let's pack!</span>
+        </div>
+        <div class="progress-track">
+          <div id="pack-meter-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="checklist-container"></div>
+      <div id="host-checklist-container"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <div class="footer-actions">
+        <button id="btn-footer-export" type="button" class="btn btn-ocean btn-sm">Export JSON Backup</button>
+        <button id="btn-footer-import" type="button" class="btn btn-outline btn-sm">Import JSON Backup</button>
+      </div>
+      <strong>Tip: Add Roam to your Home Screen</strong> &mdash; On iPhone tap Share &rarr; <em>Add to Home Screen</em>. On Android tap Menu &rarr; <em>Install app</em>. Works 100% offline.
+    </div>
+  </footer>
+
+  <!-- MODAL: TOP 20 CAR GAMES -->
+  <div id="modal-games" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Top 20 Car Games</h2>
+        <button type="button" class="icon-btn" data-close="modal-games" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:0.81rem; color:var(--text-muted);">Quick screen-free icebreakers with 2-line rules.</span>
+          <button id="btn-pick-game" type="button" class="btn btn-games btn-sm">Pick One for Us</button>
+        </div>
+        <div id="game-spotlight" class="game-spotlight hidden">
+          <div class="game-spotlight-label">Next Up!</div>
+          <div id="spotlight-title" class="game-card-title"></div>
+          <div id="spotlight-rule" class="game-card-rule"></div>
+        </div>
+        <div id="games-list" class="games-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM PLACE -->
+  <div id="modal-add" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Custom Place</h2>
+        <button type="button" class="icon-btn" data-close="modal-add" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-spot" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="field"><label for="add-name">Name *</label><input id="add-name" class="input" type="text" required placeholder="e.g. Secret Creek Lookout" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label for="add-region">Region</label><select id="add-region" class="select"></select></div>
+            <div class="field"><label for="add-drive">Drive Time</label><input id="add-drive" class="input" type="text" placeholder="e.g. 45 min" /></div>
+          </div>
+          <div class="field"><label for="add-highlight">Highlight</label><textarea id="add-highlight" class="textarea" rows="2" placeholder="What makes it special?"></textarea></div>
+          <div class="field"><label>Things to Do Tags</label><div id="add-tags-group" class="tag-checks"></div></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-outline" data-close="modal-add">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Place</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT / EXPORT JSON -->
+  <div id="modal-json" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Import / Export JSON Backup</h2>
+        <button type="button" class="icon-btn" data-close="modal-json" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="box">
+          <h3>Export Backup</h3>
+          <p>Saves custom places, visited stamps, dates, notes, itinerary, budget, food plan, packing checklist, host checklist, meeting point, and past trips.</p>
+          <button id="btn-export-json" type="button" class="btn btn-ocean btn-sm">Download JSON File</button>
+        </div>
+        <div class="box">
+          <h3>Import Backup or Place Pack</h3>
+          <p>Choose whether to keep an imported list as its own pack or merge new places into your active pack.</p>
+
+          <div class="segmented" role="group" aria-label="Import mode" style="margin-bottom:10px; width:100%;">
+            <button type="button" class="seg-btn import-mode-btn active" data-imode="separate" style="flex:1;">Keep as Separate Pack</button>
+            <button type="button" class="seg-btn import-mode-btn" data-imode="merge" style="flex:1;">Merge into Current Pack</button>
+          </div>
+
+          <div id="import-pack-name-wrap" class="field" style="margin-bottom:10px;">
+            <label for="import-pack-name">New Pack Name</label>
+            <input id="import-pack-name" class="input" type="text" placeholder="e.g. Blue Mountains Pack" />
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label for="import-url-input">Import from URL</label>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <input id="import-url-input" class="input" type="url" placeholder="https://example.com/places.json" style="flex:1 1 200px;" />
+              <button id="btn-fetch-url" type="button" class="btn btn-ocean btn-sm">Fetch</button>
+            </div>
+            <span style="display:block; font-size:0.71rem; color:var(--text-soft); margin-top:3px;">Works with public raw JSON links (e.g. GitHub raw, Hugging Face, public servers).</span>
+          </div>
+
+          <div class="field" style="margin-bottom:8px;">
+            <label for="import-file">Or Upload JSON File</label>
+            <input id="import-file" type="file" accept=".json,application/json" class="input" />
+          </div>
+
+          <textarea id="import-paste" class="textarea" rows="3" placeholder="Or paste JSON here..."></textarea>
+          <div style="margin-top:8px;"><button id="btn-import-paste" type="button" class="btn btn-primary btn-sm">Import Pasted JSON</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSIGN TO PLANNER DAY -->
+  <div id="modal-assign" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Add to Planner Day</h2>
+        <button type="button" class="icon-btn" data-close="modal-assign" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.84rem; color:var(--text-muted);">Choose a day for <strong id="assign-spot-name" style="color:var(--text);"></strong>:</div>
+        <div id="assign-days-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'roam_app_state_v1';
+      var DEFAULT_PACK_ID = 'pack-sydney-100';
+      var DEFAULT_PACK_NAME = 'Sydney 100';
+
+      var REGIONS = [
+        'Eastern Beaches',
+        'Northern Beaches',
+        'Sydney Harbour',
+        'Blue Mountains',
+        'Royal National Park',
+        'Ku-ring-gai & North',
+        'South Coast',
+        'Southern Highlands',
+        'Central Coast',
+        'Western Sydney & Hawkesbury'
+      ];
+
+      var ALL_TAGS = ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'];
+
+      var CAR_GAMES = [
+        { name: '1. Spot the Car', rule: 'Pick a rare car colour or classic campervan before setting off. First to spot it and call it out scores a point.' },
+        { name: '2. Next-Word Story', rule: 'Go around the car adding one word each to build a story. Keep it moving fast without repeating the same sentence.' },
+        { name: '3. 20 Questions', rule: 'One person secretly thinks of an animal, place, or object. Everyone else gets 20 yes-or-no questions to guess it.' },
+        { name: '4. Alphabet Hunt', rule: 'Find A through Z in exact order on road signs, shopfronts, or trucks. Call each letter aloud as you spot it.' },
+        { name: '5. Two Truths & a Fib', rule: 'Share three quick facts about yourself—two real, one made up. The rest of the car votes on which one is the fib.' },
+        { name: '6. License Plate Phrases', rule: 'Take the letters on the car plate ahead and invent the funniest sentence using them in order. Best laugh wins.' },
+        { name: '7. Guess the Song', rule: 'Play or hum just the first 5 seconds of a track without saying the title. First person to name the song scores.' },
+        { name: '8. Would You Rather', rule: 'Take turns asking silly or tricky “Would you rather A or B?” choices. Everyone answers and gives one short reason.' },
+        { name: '9. Categories', rule: 'Pick a topic like Aussie animals, ice-cream flavours, or beach gear. Go around naming items with no repeats or pauses.' },
+        { name: '10. I Spy', rule: 'Say “I spy with my little eye…” giving a colour or first letter of something visible. Take turns guessing.' },
+        { name: '11. The Movie Game', rule: 'Describe a movie plot in five words or less without naming characters. Whoever shouts the right title goes next.' },
+        { name: '12. Word Chain', rule: 'Say a word; the next person says a word starting with its last letter. Keep the chain going with no repeats.' },
+        { name: '13. One-Minute Expert', rule: 'Someone shouts a random topic like “penguins” or “toasters.” Talk confidently about it for 60 seconds straight.' },
+        { name: '14. Counting Colors', rule: 'Each passenger claims one car colour for the next 10 minutes. Keep a running tally of every passing car.' },
+        { name: '15. Name That Tune Hum', rule: 'Hum a familiar chorus with your mouth closed—no lyrics or whistling. First person to guess the tune scores.' },
+        { name: '16. Rhyme Time', rule: 'Start with a simple word like “sand” or “boat.” Go around saying rhyming words until someone gets stumped.' },
+        { name: '17. Silly Superpowers', rule: 'Pitch the most useless superpower imaginable (like turning toast soggy from afar). Vote on the funniest hero.' },
+        { name: '18. Animal Sound Chain', rule: 'Person 1 makes an animal sound; Person 2 repeats it and adds a new one. Keep building until someone forgets.' },
+        { name: '19. Road Sign Bingo', rule: 'Pick 5 classic Aussie road signs to hunt for (kangaroo, lookout, bridge, stop, curve). First to spot all 5 wins.' },
+        { name: '20. Memory Basket', rule: 'Start with “I packed a picnic basket with…” and add one item. Each player repeats the full list before adding theirs.' }
+      ];
+
+      var FOOD_PLANS = {
+        esky: {
+          label: 'Esky / Picnic',
+          costPerPerson: 12,
+          items: [
+            { id: 'fp-e1', text: 'Esky / cooler bag with frozen ice bricks', checked: false },
+            { id: 'fp-e2', text: 'Sandwiches, wraps & fresh fruit', checked: false },
+            { id: 'fp-e3', text: 'Picnic rug, plates & reusable cups', checked: false },
+            { id: 'fp-e4', text: 'Wet wipes & rubbish bags', checked: false }
+          ]
+        },
+        bbq: {
+          label: 'Public BBQ',
+          costPerPerson: 15,
+          items: [
+            { id: 'fp-b1', text: 'Long tongs, spatula & foil sheet', checked: false },
+            { id: 'fp-b2', text: 'Marinated food, snags & bread rolls', checked: false },
+            { id: 'fp-b3', text: 'Esky with ice bricks & sauces', checked: false },
+            { id: 'fp-b4', text: 'Paper towels, wipes & rubbish bags', checked: false }
+          ]
+        },
+        cafe: {
+          label: 'Local Café',
+          costPerPerson: 30,
+          items: [
+            { id: 'fp-c1', text: 'Bank card / cash for lunch stop', checked: false },
+            { id: 'fp-c2', text: 'Reusable coffee cups & water bottles', checked: false },
+            { id: 'fp-c3', text: 'Light trail snacks for the car', checked: false }
+          ]
+        }
+      };
+
+      function P(id, name, region, driveTime, highlight, tags, ideas, feeNote) {
+        return {
+          id: id, name: name, region: region, driveTime: driveTime,
+          highlight: highlight, tags: tags, ideas: ideas,
+          feeNote: feeNote || 'Free to enter • Check street/council parking signs',
+          done: false, visitedDate: '', note: '', custom: false
+        };
+      }
+
+      // ALL 100 FREE SYDNEY-AREA PLACES ACROSS 10 REGIONS
+      var DEFAULT_PLACES = [
+        // 1. Eastern Beaches (1-10)
+        P('p1', 'Bondi to Coogee Coastal Walk', 'Eastern Beaches', '25 min', 'Cliffside ocean trail linking Sydney beaches and pools.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk one beach section or the full 6 km', 'Count every ocean pool along the cliffs']),
+        P('p2', 'Bronte Baths', 'Eastern Beaches', '25 min', 'Free oceanfront rock pool framed by crashing surf.', ['Solo', 'Couples', 'Families', 'Kids & Teens'], ['Float in the shallow end watching waves', 'Picnic on Bronte Park behind the pool']),
+        P('p3', "Gordon's Bay", 'Eastern Beaches', '25 min', 'Sheltered cove with a marked underwater nature trail.', ['Solo', 'Couples', 'Kids & Teens'], ['Snorkel the calm rocky reef edge', 'Walk past the painted boat racks']),
+        P('p4', 'Coogee Beach', 'Eastern Beaches', '25 min', 'Wide sandy bay with free BBQs and grassy hills.', ['Families', 'Kids & Teens', 'Elders'], ['Stroll the flat paved promenade', 'Relax under the shaded pine trees']),
+        P('p5', 'Clovelly Beach', 'Eastern Beaches', '25 min', 'Concrete-lined ocean channel creating a calm pool.', ['Families', 'Kids & Teens', 'Elders'], ['Swim laps safely in the sheltered inlet', 'Spot blue gropers along the reef']),
+        P('p6', 'Maroubra Beach', 'Eastern Beaches', '25 min', 'Big surf beach with a relaxed local vibe.', ['Solo', 'Kids & Teens', 'Families'], ['Watch surfers from the wide promenade', 'Explore the rock pool at the north end']),
+        P('p7', 'Mahon Pool (Maroubra)', 'Eastern Beaches', '30 min', 'Hidden ocean pool carved into sandstone cliffs.', ['Solo', 'Couples', 'Kids & Teens'], ['Take a quiet morning dip', 'Watch waves crash against the rocks']),
+        P('p8', 'Tamarama Beach', 'Eastern Beaches', '25 min', 'Compact cove tucked between dramatic headlands.', ['Couples', 'Solo', 'Kids & Teens'], ['Sit in the shaded grassy gully', 'Watch bodyboarders catch shore breaks']),
+        P('p9', "Wylie's Baths Lookout", 'Eastern Beaches', '25 min', 'Rocky coastal platform great for tide watching.', ['Solo', 'Couples', 'Elders'], ['Spot small crabs in shallow rock pools', 'Bring a camera for golden hour']),
+        P('p10', 'La Perouse & Bare Island', 'Eastern Beaches', '35 min', 'Historic headland bridge and calm snorkeling bay.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk the wooden footbridge for sunset', 'Picnic on the grassy reserve']),
+
+        // 2. Northern Beaches (11-20)
+        P('p11', 'Manly to Spit Bridge Walk', 'Northern Beaches', '35 min', 'Bush-and-harbour trail dotted with hidden beaches.', ['Solo', 'Couples', 'Kids & Teens'], ['Pause at Dobroyd Head lookout', 'Spot water dragons warming on rocks']),
+        P('p12', 'Shelly Beach', 'Northern Beaches', '40 min', 'Calm marine reserve perfect for easy snorkeling.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk the flat headland track from Manly', 'Spot fish in the clear shallows']),
+        P('p13', 'North Head Sanctuary', 'Northern Beaches', '40 min', 'Dramatic sea cliffs with forts and big horizons.', ['Solo', 'Couples', 'Families', 'Kids & Teens'], ['Scan for migrating whales in season', 'Explore the outdoor historic forts']),
+        P('p14', 'Freshwater Beach', 'Northern Beaches', '35 min', 'Birthplace of Aussie surfing with fun waves.', ['Solo', 'Kids & Teens', 'Families'], ['Relax in the northern rock pool', 'Walk to the southern headland']),
+        P('p15', 'Curl Curl Beach', 'Northern Beaches', '40 min', 'Breezy beach with rock pools at both ends.', ['Solo', 'Families', 'Kids & Teens'], ['Walk the lagoon timber boardwalk', 'Swim the calm south rock pool']),
+        P('p16', 'Dee Why Rock Pool', 'Northern Beaches', '40 min', 'Generous ocean pool loved by locals and families.', ['Families', 'Kids & Teens', 'Elders'], ['Enjoy the shallow toddler lane', 'Stroll the flat beachside promenade']),
+        P('p17', 'Narrabeen Lagoon Trail', 'Northern Beaches', '45 min', 'Flat 8.4 km loop around a tranquil lagoon.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Bring bikes or scooters for a cruise', 'Spot pelicans gliding at golden hour']),
+        P('p18', 'Mona Vale Rock Pool', 'Northern Beaches', '50 min', 'Scenic ocean pool bridging two sandy coves.', ['Solo', 'Couples', 'Families', 'Elders'], ['Swim at high tide as spray rolls over', 'Take photos from the rocky shelf']),
+        P('p19', 'Palm Beach', 'Northern Beaches', '65 min', 'Golden peninsula with surf and calm Pittwater.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk from ocean side to calm bay side', 'Sunset picnic on Pittwater']),
+        P('p20', 'Barrenjoey Lighthouse Walk', 'Northern Beaches', '65 min', 'Short climb up to a historic lighthouse.', ['Solo', 'Couples', 'Kids & Teens'], ['Take the Smugglers Track or Access Trail', 'Enjoy 360° views of Broken Bay'], 'Free walk • Paid carpark near Palm Beach'),
+
+        // 3. Sydney Harbour (21-30)
+        P('p21', 'Sydney Harbour Bridge Walk', 'Sydney Harbour', '15 min', 'Free pedestrian walk across the iconic arch.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk to the first pylon for photos', 'Count ferries cruising below']),
+        P('p22', 'Opera House Forecourt', 'Sydney Harbour', '15 min', 'Stroll the famous white tiled steps on the water.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Sit on the Monumental Steps at sunset', 'Sketch the sails from Circular Quay']),
+        P('p23', 'Royal Botanic Garden', 'Sydney Harbour', '15 min', 'Harbourside lawns, towering figs, and flying foxes.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Spread a picnic rug on the lawn', 'Follow the flat waterfront path']),
+        P('p24', "Mrs Macquarie's Chair", 'Sydney Harbour', '15 min', 'Sandstone bench framing Opera House and Bridge.', ['Solo', 'Couples', 'Elders'], ['Catch golden hour across the harbour', 'Bring a thermos for morning views']),
+        P('p25', 'Barangaroo Reserve', 'Sydney Harbour', '15 min', 'Sandstone headland park built for sunsets.', ['Solo', 'Couples', 'Families', 'Elders'], ['Follow the terraced harbourside trail', 'Pack dinner for twilight lights']),
+        P('p26', 'Balls Head Reserve', 'Sydney Harbour', '20 min', 'Bushland peninsula with heritage harbour tracks.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk the quiet loop around the point', 'Look for old Aboriginal rock carvings']),
+        P('p27', 'Cremorne Point & Maccallum Pool', 'Sydney Harbour', '25 min', 'Peaceful harbour loop and retro timber pool.', ['Solo', 'Couples', 'Elders'], ['Stroll from Wharf to Maccallum Pool', 'Take a dip with city skyline views']),
+        P('p28', 'Bradfield Park (Milsons Point)', 'Sydney Harbour', '20 min', 'Flat grassy lawn directly under Harbour Bridge.', ['Families', 'Kids & Teens', 'Elders'], ['Play cards or frisbee under the arch', 'Watch sunset reflect off the skyline']),
+        P('p29', "Wendy Whiteley's Secret Garden", 'Sydney Harbour', '20 min', 'Whimsical terraced garden above Lavender Bay.', ['Solo', 'Couples', 'Elders'], ['Find hidden sculptures on winding paths', 'Pause on a shaded timber bench']),
+        P('p30', 'The Rocks Alleyways', 'Sydney Harbour', '15 min', 'Historic sandstone lanes full of weekend energy.', ['Solo', 'Couples', 'Families', 'Elders'], ['Wander the cobbled laneways', 'Stop by the harbourside lookout']),
+
+        // 4. Blue Mountains (31-40)
+        P('p31', 'Three Sisters (Echo Point)', 'Blue Mountains', '1 hr 40 min', 'Famous sandstone towers overlooking the Jamison Valley.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Use the flat accessible lookout terrace', 'Visit early for rising valley mist']),
+        P('p32', 'Wentworth Falls Track', 'Blue Mountains', '1 hr 30 min', 'Heritage stairs past a roaring waterfall and big valley views.', ['Solo', 'Couples', 'Kids & Teens'], ['Stop at Fletchers Lookout for views', 'Listen to the waterfall echo']),
+        P('p33', "Lincoln's Rock", 'Blue Mountains', '1 hr 35 min', 'Broad flat clifftop ledge over the Jamison Valley.', ['Solo', 'Couples', 'Kids & Teens'], ['Bring a blanket for late-afternoon light', 'Keep well back from cliff edges']),
+        P('p34', 'Govetts Leap Lookout', 'Blue Mountains', '1 hr 50 min', 'Soaring waterfall dropping into the vast Grose Valley.', ['Couples', 'Families', 'Elders'], ['Enjoy the view beside the carpark', 'Bring binoculars for the canyon rim']),
+        P('p35', 'Pulpit Rock Lookout', 'Blue Mountains', '1 hr 55 min', 'Dramatic rock pillar above the canyon floor.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk the tiered stone lookout steps', 'Spot eagles riding the thermals']),
+        P('p36', 'Grand Canyon Track', 'Blue Mountains', '1 hr 50 min', 'Cool fern-filled rainforest loop under sandstone overhangs.', ['Solo', 'Couples', 'Kids & Teens'], ['Pack a warm layer even in summer', 'Cross mossy creek stepping stones']),
+        P('p37', 'Leura Cascades', 'Blue Mountains', '1 hr 35 min', 'Mossy creek walk lined with picnic tables.', ['Families', 'Kids & Teens', 'Elders'], ['Enjoy shaded lunch beside the brook', 'Follow easy bridge crossings']),
+        P('p38', "Cahill's Lookout", 'Blue Mountains', '1 hr 45 min', 'Peaceful sunset deck over Megalong Valley.', ['Couples', 'Elders'], ['Watch shadows stretch across farmland', 'Bring hot drinks for cool dusk']),
+        P('p39', 'Euroka Clearing', 'Blue Mountains', '1 hr 5 min', 'Grassland bush picnic spot where kangaroos graze.', ['Families', 'Kids & Teens', 'Elders'], ['Spot kangaroos grazing at dusk', 'Quiet family picnic under gums'], 'NPWS vehicle fee ($8) or Parks Pass'),
+        P('p40', 'Jellybean Pool', 'Blue Mountains', '1 hr', 'Freshwater river pool tucked in Glenbrook Gorge.', ['Families', 'Kids & Teens'], ['Cool off on hot summer afternoons', 'Sit on warm sandstone boulders'], 'NPWS vehicle fee ($8) or Parks Pass'),
+
+        // 5. Royal National Park (41-50)
+        P('p41', 'Wedding Cake Rock (Lookout)', 'Royal National Park', '1 hr', 'Bright white sandstone cliff above deep blue sea.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk the coastal track from Bundeena', 'Stay behind the viewing rail for photos'], 'Free on foot • $12 NPWS drive-in'),
+        P('p42', 'Wattamolla Beach & Lagoon', 'Royal National Park', '55 min', 'Calm waterfall lagoon right behind an ocean beach.', ['Families', 'Kids & Teens', 'Elders'], ['Float in the sheltered tea-tree lagoon', 'Picnic on the shaded grassy reserve'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p43', 'Garie Beach', 'Royal National Park', '1 hr', 'Wild surf beach framed by steep green hills.', ['Solo', 'Kids & Teens', 'Families'], ['Watch rolling waves from the dunes', 'Explore the rocky northern shoreline'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p44', 'Figure Eight Pools', 'Royal National Park', '1 hr 15 min', 'Natural rock pools carved into the coastal shelf.', ['Solo', 'Kids & Teens'], ['Check tide charts — low tide only', 'Wear sturdy grip shoes for the descent'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p45', 'Bundeena to Little Marley Walk', 'Royal National Park', '1 hr', 'Heathland trail opening onto a quiet golden bay.', ['Solo', 'Couples', 'Kids & Teens'], ['Spot wild banksia flowers on the trail', 'Break for snacks on the quiet sand']),
+        P('p46', 'Jibbon Beach', 'Royal National Park', '1 hr', 'Calm turquoise bay great for floating.', ['Families', 'Kids & Teens', 'Elders'], ['Follow the loop to rock engravings', 'Wade in gentle clear shallows']),
+        P('p47', 'Audley Boatshed Picnic Flats', 'Royal National Park', '45 min', 'Grassy riverside reserve for slow afternoons.', ['Families', 'Elders'], ['Spread out under the gum trees', 'Play a relaxed round of UNO'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p48', 'Winifred Falls', 'Royal National Park', '50 min', 'Shaded bush trail ending at a waterfall pool.', ['Solo', 'Couples', 'Kids & Teens'], ['Dip your toes in the cool stream', 'Listen to birdsong in the gully'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p49', 'Bonnie Vale Beach', 'Royal National Park', '1 hr', 'Sheltered sandy spit along Port Hacking.', ['Families', 'Kids & Teens', 'Elders'], ['Watch boats drift past the grass', 'Enjoy calm wading water'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p50', 'Cronulla Beach & Esplanade', 'Royal National Park', '50 min', 'Long paved coastal walk linking rock pools.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Stroll from Shelly Park to North Cronulla', 'Watch sunset from pool benches']),
+
+        // 6. Ku-ring-gai & North (51-60)
+        P('p51', 'West Head Lookout', 'Ku-ring-gai & North', '1 hr', 'Grand view across Broken Bay and Palm Beach.', ['Couples', 'Families', 'Elders'], ['Frame Barrenjoey lighthouse from afar', 'Picnic at shaded benches'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p52', 'Resolute Picnic Area & Beach', 'Ku-ring-gai & North', '1 hr', 'Bushwalk down to a clear-water bay.', ['Solo', 'Couples', 'Kids & Teens'], ['Pause at heritage sites on the track', 'Relax on sheltered sand'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p53', 'Bobbin Head', 'Ku-ring-gai & North', '45 min', 'Waterside park with mangrove boardwalks.', ['Families', 'Kids & Teens', 'Elders'], ['Walk the flat mangrove boardwalk', 'Use free riverside BBQ shelters'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p54', 'Flint and Steel Beach', 'Ku-ring-gai & North', '1 hr', 'Secluded beach tucked deep in bushland.', ['Solo', 'Couples', 'Kids & Teens'], ['Watch boats on the Hawkesbury', 'Skip flat pebbles in the ripple'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p55', 'America Bay Track', 'Ku-ring-gai & North', '1 hr', 'Short walk ending at a waterfall lookout.', ['Solo', 'Couples', 'Kids & Teens'], ['Spot tiny rock pools above falls', 'Rest on warm sandstone'], '$12 NPWS vehicle entry or Parks Pass'),
+        P('p56', 'Lane Cove National Park', 'Ku-ring-gai & North', '30 min', 'Close-to-home riverside bush and picnic lawns.', ['Families', 'Kids & Teens', 'Elders'], ['Walk the flat Riverside track', 'Spot kookaburras and bush turkeys'], '$8 NPWS vehicle entry or Parks Pass'),
+        P('p57', 'The Basin Picnic Area', 'Ku-ring-gai & North', '1 hr 15 min', 'Calm lagoon swimming and grassy lawns.', ['Families', 'Kids & Teens', 'Elders'], ['Spot swamp wallabies near the grass', 'Float in the sheltered lagoon']),
+        P('p58', 'Sphinx Memorial Track', 'Ku-ring-gai & North', '40 min', 'Historic stone monument and creek trail.', ['Solo', 'Couples', 'Elders'], ['Admire the sandstone carving', 'Loop through shaded eucalyptus bush']),
+        P('p59', 'Wahroonga Park', 'Ku-ring-gai & North', '35 min', 'Shaded leafy park with easy flat loops.', ['Families', 'Elders'], ['Enjoy a slow morning picnic', 'Bring a book under the tall trees']),
+        P('p60', 'Berowra Creek Trail', 'Ku-ring-gai & North', '50 min', 'Quiet bush track hugging tidal waterways.', ['Solo', 'Couples', 'Kids & Teens'], ['Listen for lyrebirds in the gully', 'Bring snacks for the creekside']),
+
+        // 7. South Coast (61-70)
+        P('p61', 'Stanwell Tops Lookout', 'South Coast', '1 hr 10 min', 'High ridge where hang gliders launch.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Watch colourful gliders catch breezes', 'Snap Sea Cliff Bridge views below']),
+        P('p62', 'Sea Cliff Bridge Walk', 'South Coast', '1 hr 15 min', 'Curved walkway suspended above ocean waves.', ['Solo', 'Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk halfway out and back for photos', 'Listen to swells below the pillars']),
+        P('p63', 'Austinmer Beach', 'South Coast', '1 hr 20 min', 'Classic town beach with twin rock pools.', ['Families', 'Kids & Teens', 'Elders'], ['Swim laps in either ocean pool', 'Relax under the Norfolk pines']),
+        P('p64', 'Thirroul Beach', 'South Coast', '1 hr 25 min', 'Long sandy stretch below green cliffs.', ['Solo', 'Families', 'Kids & Teens'], ['Walk barefoot along the shoreline', 'Dip in the quiet ocean pool']),
+        P('p65', 'Kiama Blowhole', 'South Coast', '1 hr 50 min', 'Sea cavern blasting salt spray skyward.', ['Families', 'Kids & Teens', 'Elders'], ['Wait for big southeasterly swells', 'Stroll up to the lighthouse lawn']),
+        P('p66', 'Little Blowhole (Kiama)', 'South Coast', '1 hr 55 min', 'Consistent smaller blowhole off headland.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Watch reliable plumes shoot up', 'Enjoy the quieter lookout']),
+        P('p67', 'Bombo Quarry', 'South Coast', '1 hr 45 min', 'Towering basalt rock columns by the sea.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk past the dramatic columns', 'Catch golden-hour shadows']),
+        P('p68', 'Minnamurra Lookout', 'South Coast', '1 hr 40 min', 'Short trail with river and beach views.', ['Couples', 'Elders'], ['Stretch break on the drive south', 'Trace the winding river']),
+        P('p69', 'Bass Point Reserve', 'South Coast', '1 hr 45 min', 'Coastal reserve with lawns and snorkel coves.', ['Families', 'Elders'], ['Spot fish in Bushrangers Bay', 'Enjoy a breezy shoreline lunch']),
+        P('p70', 'Wollongong Breakwater Lighthouse', 'South Coast', '1 hr 30 min', 'Flat paved walk to harbour lighthouse.', ['Solo', 'Couples', 'Elders'], ['Watch fishing boats return', 'Feel the sea breeze along the wall']),
+
+        // 8. Southern Highlands (71-80)
+        P('p71', 'Fitzroy Falls', 'Southern Highlands', '1 hr 45 min', '81-metre waterfall off a sandstone cliff.', ['Couples', 'Families', 'Kids & Teens', 'Elders'], ['Walk the flat boardwalk lookout', 'Trace the West Rim track'], '$4 NPWS parking or Parks Pass'),
+        P('p72', 'Belmore Falls', 'Southern Highlands', '1 hr 55 min', 'Twin-drop waterfall in a deep green valley.', ['Couples', 'Families', 'Kids & Teens'], ['Visit top and lower platforms', 'Listen to water roar below']),
+        P('p73', 'Carrington Falls', 'Southern Highlands', '1 hr 50 min', 'High-country waterfall with cliff lookouts.', ['Solo', 'Couples', 'Families', 'Elders'], ['Relax on flat riverbanks above', 'Follow the accessible boardwalk']),
+        P('p74', 'Kangaroo Valley Village', 'Southern Highlands', '2 hr', 'Historic country village in a lush valley.', ['Couples', 'Families', 'Elders'], ['Stroll past heritage cottages', 'Picnic by the creek']),
+        P('p75', 'Hampden Bridge & Riverbank', 'Southern Highlands', '2 hr', 'Old stone-tower suspension bridge.', ['Families', 'Kids & Teens', 'Elders'], ['Host a stone-skimming contest', 'Walk the historic wooden deck']),
+        P('p76', 'Bendeela Recreation Area', 'Southern Highlands', '2 hr', 'Riverside flats with wild wombats at dusk.', ['Families', 'Kids & Teens', 'Elders'], ['Spot wombats respectfully at dusk', 'Watch mist settle on the valley']),
+        P('p77', 'Mount Gibraltar Lookout', 'Southern Highlands', '1 hr 40 min', 'Volcanic ridge overlooking Bowral.', ['Couples', 'Elders'], ['Take in panoramic country views', 'Short easy walk from parking']),
+        P('p78', 'Mittagong Lookout', 'Southern Highlands', '1 hr 30 min', 'Quick stop with sweeping valley views.', ['Couples', 'Elders'], ['Break up the highlands drive', 'Snap morning fog photos']),
+        P('p79', 'Nellies Glen', 'Southern Highlands', '1 hr 50 min', 'Cool rainforest gully under Carrington Falls.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk quietly under tree ferns', 'Listen for bellbirds']),
+        P('p80', 'Corbett Gardens (Outer Paths)', 'Southern Highlands', '1 hr 40 min', 'Classic Bowral gardens for slow strolls.', ['Couples', 'Families', 'Elders'], ['Enjoy a relaxed afternoon walk', 'Rest on shaded park benches']),
+
+        // 9. Central Coast (81-90)
+        P('p81', 'Long Jetty', 'Central Coast', '1 hr 30 min', 'Long wooden jetty over Tuggerah Lake.', ['Solo', 'Couples', 'Families', 'Elders'], ['Walk to the end for mirror sunsets', 'Spot black swans near the reeds']),
+        P('p82', 'The Entrance (Pelican Feeding)', 'Central Coast', '1 hr 35 min', 'Waterfront channel famous for pelicans.', ['Families', 'Kids & Teens', 'Elders'], ['Watch wild pelicans glide in', 'Stroll the flat lakeside boardwalk']),
+        P('p83', 'Terrigal Skillion', 'Central Coast', '1 hr 25 min', 'Steep grassy headland climb with big views.', ['Solo', 'Couples', 'Kids & Teens'], ['Climb slowly for the coastal breeze', 'Watch paragliders soar']),
+        P('p84', 'Avoca Beach', 'Central Coast', '1 hr 25 min', 'Bay with calm lagoon and rock pool.', ['Families', 'Kids & Teens', 'Elders'], ['Pick surf waves or flat rock pool', 'Walk around the quiet lake']),
+        P('p85', 'Crackneck Lookout', 'Central Coast', '1 hr 30 min', 'Sweeping ridge ideal for whale spotting.', ['Couples', 'Elders'], ['Bring binoculars May to November', 'Enjoy a breezy ridge picnic']),
+        P('p86', 'Somersby Falls', 'Central Coast', '1 hr 10 min', 'Shaded rainforest stairs past tiered falls.', ['Solo', 'Couples', 'Families', 'Kids & Teens'], ['Pause at each viewing platform', 'Pack a light layer for cool air'], '$8 NPWS vehicle entry or Parks Pass'),
+        P('p87', 'Bouddi Coastal Walk', 'Central Coast', '1 hr 30 min', 'Boardwalks and cliffs connecting bays.', ['Solo', 'Couples', 'Kids & Teens'], ['Walk Putty Beach to Maitland Bay', 'Watch waves hit the headlands'], '$8 NPWS vehicle entry or Parks Pass'),
+        P('p88', 'Maitland Bay', 'Central Coast', '1 hr 30 min', 'Quiet bush beach with an old shipwreck.', ['Solo', 'Couples', 'Kids & Teens'], ['Spot the PS Maitland at low tide', 'Rest in coastal banksia shade']),
+        P('p89', 'Caves Beach', 'Central Coast', '1 hr 50 min', 'Walk-through sea caves right on the sand.', ['Families', 'Kids & Teens'], ['Check low tide before entering arches', 'Explore glowing rock pools']),
+        P('p90', 'Norah Head Lighthouse', 'Central Coast', '1 hr 50 min', 'Historic white lighthouse above rock shelves.', ['Couples', 'Families', 'Elders'], ['Follow the easy headland loop', 'Watch surfers at Soldiers Beach']),
+
+        // 10. Western Sydney & Hawkesbury (91-100)
+        P('p91', 'Parramatta Park', 'Western Sydney & Hawkesbury', '35 min', 'Historic park with flat 3.2 km river loop.', ['Families', 'Kids & Teens', 'Elders'], ['Cycle or walk the flat loop', 'Picnic near Old Government House']),
+        P('p92', 'Lake Parramatta Reserve', 'Western Sydney & Hawkesbury', '35 min', 'Bush lake with swimming and easy trails.', ['Solo', 'Families', 'Kids & Teens', 'Elders'], ['Walk the 4.2 km lakeside loop', 'Spot turtles on sunny banks']),
+        P('p93', 'Western Sydney Parklands', 'Western Sydney & Hawkesbury', '40 min', 'Sprawling hills, trails, and picnic flats.', ['Families', 'Kids & Teens', 'Elders'], ['Climb Moonrise Lookout for views', 'Bring a frisbee for the lawns']),
+        P('p94', 'Nurragingy Reserve', 'Western Sydney & Hawkesbury', '40 min', 'Peaceful gardens, lakes, and gazebos.', ['Families', 'Couples', 'Elders'], ['Wander Chang Lai Yuan Garden', 'Lunch in shaded gazebos']),
+        P('p95', 'Nepean River Walk (Penrith)', 'Western Sydney & Hawkesbury', '55 min', 'Paved riverside loop under mountains.', ['Solo', 'Couples', 'Families', 'Elders'], ['Walk the Great River Walk loop', 'Watch morning rowers glide']),
+        P('p96', 'Sydney Olympic Parklands', 'Western Sydney & Hawkesbury', '25 min', 'Mangrove boardwalks and flat cycle paths.', ['Solo', 'Families', 'Kids & Teens', 'Elders'], ['Climb the Spiral Lookout tower', 'Walk the Badu Mangroves boardwalk']),
+        P('p97', 'Brooklyn & Hawkesbury Foreshore', 'Western Sydney & Hawkesbury', '55 min', 'Quiet riverfront village with piers.', ['Solo', 'Couples', 'Elders'], ['Watch riverboats drift past', 'Stroll to McKell Park']),
+        P('p98', 'Fagan Park', 'Western Sydney & Hawkesbury', '45 min', 'Themed gardens, ponds, and picnic lawns.', ['Families', 'Kids & Teens', 'Elders'], ['Walk through the Gardens of Many Nations', 'Bring bikes for the kids']),
+        P('p99', 'Cattai National Park', 'Western Sydney & Hawkesbury', '55 min', 'Quiet riverside park with kangaroos.', ['Families', 'Elders'], ['Enjoy riverside BBQs and shade', 'Watch eastern grey kangaroos'], '$8 NPWS vehicle entry or Parks Pass'),
+        P('p100', 'Wisemans Ferry Lookout', 'Western Sydney & Hawkesbury', '1 hr 20 min', 'High ridge views of the winding river crossing.', ['Couples', 'Families', 'Elders'], ['Ride the free historic car ferry', 'Bring a picnic for the grassy park'])
+      ];
+
+      var DEFAULT_CHECKLIST = [
+        { id: 'sec-ess', title: 'Essentials', items: [
+          { id: 'ce1', text: 'Download offline NSW maps before leaving', checked: false },
+          { id: 'ce2', text: 'Charge phones & pack power bank', checked: false },
+          { id: 'ce3', text: 'Driver ID, cards & spare cash', checked: false },
+          { id: 'ce4', text: 'Car registration & spare tyre check', checked: false, familyOnly: true }
+        ]},
+        { id: 'sec-sun', title: 'Sun & Beach', items: [
+          { id: 'cs1', text: 'SPF 50+ sunscreen & lip balm', checked: false },
+          { id: 'cs2', text: 'Wide-brim hats & UV sunglasses', checked: false },
+          { id: 'cs3', text: 'Swimmers, rashies & quick-dry towels', checked: false },
+          { id: 'cs4', text: 'Beach shade tent / umbrella', checked: false, familyOnly: true }
+        ]},
+        { id: 'sec-aid', title: 'First Aid & Safety', items: [
+          { id: 'ca1', text: 'First aid kit & blister plasters', checked: false },
+          { id: 'ca2', text: 'Personal medications / inhaler / EpiPen', checked: false },
+          { id: 'ca3', text: 'Torch / headlamp & safety whistle', checked: false },
+          { id: 'ca4', text: 'Check tide times & NPWS park alerts', checked: false }
+        ]},
+        { id: 'sec-fun', title: 'Tech-Free Fun', items: [
+          { id: 'ct1', text: 'UNO / deck of cards', checked: false },
+          { id: 'ct2', text: 'Sketchbook, journal & pens', checked: false },
+          { id: 'ct3', text: 'Frisbee or football', checked: false, familyOnly: true },
+          { id: 'ct4', text: 'Binoculars for lookouts & wildlife', checked: false }
+        ]}
+      ];
+
+      var DEFAULT_HOST_CHECKLIST = [
+        { id: 'hc-1', title: 'Group Chat & Headcount', desc: "Lock in who's coming and one clear meeting spot.", checked: false },
+        { id: 'hc-2', title: 'Money Split', desc: "Share the Trip Budget total before the drive so there's no awkward chasing later.", checked: false },
+        { id: 'hc-3', title: 'Assign Roles', desc: "Hand off small jobs (who brings the Esky, who's on playlists, who grabs ice).", checked: false },
+        { id: 'hc-4', title: 'Check Conditions', desc: 'Quick peek at weather, fire alerts, or park gate locks the night before.', checked: false },
+        { id: 'hc-5', title: 'Wrap-Up', desc: 'Send the group recap + one photo, and collect a quick "what should we do next time?"', checked: false }
+      ];
+
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function getRegionTheme(region) {
+        if (region === 'Eastern Beaches' || region === 'Northern Beaches' || region === 'Sydney Harbour') return 'rc-ocean';
+        if (region === 'Blue Mountains' || region === 'Royal National Park' || region === 'Ku-ring-gai & North') return 'rc-forest';
+        if (region === 'South Coast' || region === 'Central Coast') return 'rc-coral';
+        return 'rc-amber';
+      }
+
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getNextSaturdayISO() {
+        var d = new Date();
+        var diff = (6 - d.getDay() + 7) % 7;
+        if (diff === 0) diff = 7;
+        d.setDate(d.getDate() + diff);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function addDaysISO(startISO, offset) {
+        if (!startISO || !/^\d{4}-\d{2}-\d{2}$/.test(startISO)) return '';
+        var p = startISO.split('-');
+        var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        dt.setDate(dt.getDate() + offset);
+        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      }
+
+      function parseISO(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        var p = iso.split('-');
+        return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      }
+
+      function fmtShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var p = iso.split('-');
+        return parseInt(p[2], 10) + ' ' + m[parseInt(p[1], 10) - 1];
+      }
+
+      function fmtMoney(n) {
+        return '$' + (Number(n) % 1 === 0 ? String(Math.round(n)) : Number(n).toFixed(2));
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function buildDays(startDate, duration, prevDays) {
+        var count = Math.max(1, Math.min(7, parseInt(duration, 10) || 2));
+        var out = [];
+        for (var i = 0; i < count; i++) {
+          var ds = startDate ? addDaysISO(startDate, i) : '';
+          var prev = prevDays && prevDays[i];
+          var customLabel = prev && prev.label && prev.label.indexOf('Day ') !== 0;
+          out.push({
+            id: 'day-' + (i + 1),
+            date: ds,
+            label: customLabel ? prev.label : ('Day ' + (i + 1) + (ds ? ' \u00b7 ' + fmtShortDate(ds) : '')),
+            stops: prev && Array.isArray(prev.stops) ? clone(prev.stops) : []
+          });
+        }
+        return out;
+      }
+
+      function defaultBudget() {
+        return { adults: 2, kids: 0, splitMode: 'adults', fuel: 15, tolls: 0, parking: 0, parkKey: 'free', food: 24 };
+      }
+
+      function calcBudget(b) {
+        var bd = b || defaultBudget();
+        var adults = Math.max(1, parseInt(bd.adults, 10) || 1);
+        var kids = Math.max(0, parseInt(bd.kids, 10) || 0);
+        var fuel = Math.max(0, parseFloat(bd.fuel) || 0);
+        var tolls = Math.max(0, parseFloat(bd.tolls) || 0);
+        var parking = Math.max(0, parseFloat(bd.parking) || 0);
+        var food = Math.max(0, parseFloat(bd.food) || 0);
+        var total = fuel + tolls + parking + food;
+        var mode = bd.splitMode === 'everyone' ? 'everyone' : 'adults';
+        var div = mode === 'everyone' ? (adults + kids) : adults;
+        return { adults: adults, kids: kids, mode: mode, fuel: fuel, tolls: tolls, parking: parking, food: food, total: total, per: div > 0 ? total / div : total, unit: mode === 'everyone' ? 'person' : 'adult' };
+      }
+
+      function defaultState() {
+        var start = getNextSaturdayISO();
+        var sydneyPlaces = clone(DEFAULT_PLACES);
+        return {
+          packs: [
+            { id: DEFAULT_PACK_ID, name: DEFAULT_PACK_NAME, isDefault: true, places: sydneyPlaces }
+          ],
+          activePackId: DEFAULT_PACK_ID,
+          places: sydneyPlaces,
+          planner: {
+            title: 'Weekend Escape',
+            startDate: start,
+            duration: 2,
+            foodPlan: 'esky',
+            days: buildDays(start, 2, []),
+            budget: defaultBudget()
+          },
+          archivedTrips: [],
+          checklistMode: 'family',
+          meetingPoint: '',
+          welcomeDismissed: false,
+          backupNudgeDismissed: false,
+          checklist: clone(DEFAULT_CHECKLIST),
+          hostChecklist: clone(DEFAULT_HOST_CHECKLIST)
+        };
+      }
+
+      var state = defaultState();
+      var importMode = 'separate';
+      var selRegion = 'ALL';
+      var selTag = 'ALL';
+      var selStatus = 'all';
+      var filtersOpen = false;
+      var openDrawers = {};
+      var collapsedDays = {};
+      var collapsedSec = {};
+      var hostChecklistOpen = false;
+      var justStampedId = null;
+      var assignId = null;
+      var pickedGameIdx = -1;
+
+      function getActivePack() {
+        if (!Array.isArray(state.packs) || state.packs.length === 0) {
+          state.packs = [{ id: DEFAULT_PACK_ID, name: DEFAULT_PACK_NAME, isDefault: true, places: clone(DEFAULT_PLACES) }];
+          state.activePackId = DEFAULT_PACK_ID;
+        }
+        var found = state.packs.find(function (pk) { return pk.id === state.activePackId; });
+        if (!found) {
+          found = state.packs[0];
+          state.activePackId = found.id;
+        }
+        if (!Array.isArray(found.places)) found.places = [];
+        return found;
+      }
+
+      function syncActivePlacesFromPack() {
+        var pk = getActivePack();
+        state.places = pk.places;
+      }
+
+      function saveState() {
+        try {
+          var pk = getActivePack();
+          pk.places = state.places;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* Ignore quota/private mode errors */ }
+      }
+
+      function syncFoodPlanChecklist() {
+        var fpKey = (state.planner && FOOD_PLANS[state.planner.foodPlan]) ? state.planner.foodPlan : 'esky';
+        var fp = FOOD_PLANS[fpKey];
+        var existingIdx = state.checklist.findIndex(function (s) { return s.id === 'sec-food-plan'; });
+        if (existingIdx !== -1) {
+          if (state.checklist[existingIdx].foodKey === fpKey) return;
+          state.checklist[existingIdx] = { id: 'sec-food-plan', foodKey: fpKey, title: 'Food & Cooking (' + fp.label + ')', items: clone(fp.items) };
+        } else {
+          state.checklist.unshift({ id: 'sec-food-plan', foodKey: fpKey, title: 'Food & Cooking (' + fp.label + ')', items: clone(fp.items) });
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = defaultState();
+            syncFoodPlanChecklist();
+            saveState();
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') {
+            state = defaultState();
+            syncFoodPlanChecklist();
+            saveState();
+            return;
+          }
+
+          var validPlaces = (Array.isArray(parsed.places) && parsed.places.length > 0)
+            ? parsed.places
+            : clone(DEFAULT_PLACES);
+
+          var packs = (Array.isArray(parsed.packs) && parsed.packs.length > 0)
+            ? parsed.packs.filter(function (pk) { return pk && pk.id && pk.name && Array.isArray(pk.places); })
+            : [{ id: DEFAULT_PACK_ID, name: DEFAULT_PACK_NAME, isDefault: true, places: validPlaces }];
+
+          if (packs.length === 0) {
+            packs = [{ id: DEFAULT_PACK_ID, name: DEFAULT_PACK_NAME, isDefault: true, places: clone(DEFAULT_PLACES) }];
+          }
+
+          var activePackId = (parsed.activePackId && packs.some(function (pk) { return pk.id === parsed.activePackId; }))
+            ? parsed.activePackId
+            : packs[0].id;
+
+          var planner = (parsed.planner && Array.isArray(parsed.planner.days) && parsed.planner.days.length > 0)
+            ? parsed.planner
+            : defaultState().planner;
+          if (typeof planner.startDate !== 'string') planner.startDate = getNextSaturdayISO();
+          if (!planner.budget) planner.budget = defaultBudget();
+          if (!planner.foodPlan || !FOOD_PLANS[planner.foodPlan]) planner.foodPlan = 'esky';
+
+          state = {
+            packs: packs,
+            activePackId: activePackId,
+            places: validPlaces,
+            planner: planner,
+            archivedTrips: Array.isArray(parsed.archivedTrips) ? parsed.archivedTrips : [],
+            checklistMode: parsed.checklistMode === 'individual' ? 'individual' : 'family',
+            meetingPoint: typeof parsed.meetingPoint === 'string' ? parsed.meetingPoint : '',
+            welcomeDismissed: Boolean(parsed.welcomeDismissed),
+            backupNudgeDismissed: Boolean(parsed.backupNudgeDismissed),
+            checklist: (Array.isArray(parsed.checklist) && parsed.checklist.length > 0) ? parsed.checklist : clone(DEFAULT_CHECKLIST),
+            hostChecklist: (Array.isArray(parsed.hostChecklist) && parsed.hostChecklist.length > 0) ? parsed.hostChecklist : clone(DEFAULT_HOST_CHECKLIST)
+          };
+
+          syncActivePlacesFromPack();
+          if (!Array.isArray(state.places) || state.places.length === 0) {
+            var activePk = getActivePack();
+            if (activePk.isDefault || activePk.id === DEFAULT_PACK_ID) {
+              activePk.places = clone(DEFAULT_PLACES);
+              state.places = activePk.places;
+              saveState();
+            }
+          }
+          syncFoodPlanChecklist();
+        } catch (e) {
+          state = defaultState();
+          syncFoodPlanChecklist();
+          saveState();
+        }
+      }
+
+      function toast(msg, type) {
+        var c = document.getElementById('toast-container');
+        var el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(function () { el.classList.add('show'); }, 10);
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+        }, 2300);
+      }
+
+      function copyText(txt) {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        if (ta.parentNode) ta.parentNode.removeChild(ta);
+        return ok;
+      }
+
+      function mapsDirUrl(name, custom) {
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(name + (custom ? '' : ', NSW Australia'));
+      }
+
+      function visibleChecklist() {
+        var out = [];
+        state.checklist.forEach(function (sec) {
+          sec.items.forEach(function (it) {
+            if (it.familyOnly && state.checklistMode === 'individual') return;
+            out.push(it);
+          });
+        });
+        return out;
+      }
+
+      function renderTripPhase() {
+        var pill = document.getElementById('phase-pill');
+        var banner = document.getElementById('trip-phase-banner');
+        var s = state.planner.startDate;
+        var dur = Math.max(1, state.planner.days.length || 1);
+
+        pill.className = 'phase-pill';
+        if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+          pill.textContent = 'Pick a date';
+          banner.classList.add('hidden');
+          return;
+        }
+
+        var startDt = parseISO(s);
+        var endDt = parseISO(addDaysISO(s, dur - 1));
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffStart = Math.round((startDt.getTime() - today.getTime()) / 86400000);
+
+        var totalStops = 0;
+        var stampedStops = 0;
+        var visitedMap = {};
+        state.places.forEach(function (p) { if (p.done) visitedMap[p.name] = true; });
+        state.planner.days.forEach(function (d) {
+          d.stops.forEach(function (st) {
+            totalStops++;
+            if (visitedMap[st.name]) stampedStops++;
+          });
+        });
+
+        banner.classList.remove('hidden', 'phase-before', 'phase-during', 'phase-after');
+
+        if (today < startDt) {
+          var daysText = diffStart === 1 ? '1 day to go!' : (diffStart + ' days to go!');
+          pill.textContent = daysText;
+          banner.classList.add('phase-before');
+          banner.innerHTML =
+            '<div class="phase-info">' +
+              '<div class="phase-title-row"><span class="phase-tag">Before Trip</span><span class="phase-headline">' + esc(state.planner.title || 'Upcoming Trip') + ' &bull; ' + daysText + '</span></div>' +
+              '<div class="phase-sub">Starts ' + esc(fmtShortDate(s)) + ' (' + dur + (dur === 1 ? ' day' : ' days') + '). Check your Planner &amp; Pack-Meter before heading out.</div>' +
+            '</div>' +
+            '<div class="phase-actions">' +
+              '<button type="button" class="btn btn-games btn-sm" id="phase-btn-games">Car Games</button>' +
+            '</div>';
+        } else if (today >= startDt && today <= endDt) {
+          var dayNum = Math.round((today.getTime() - startDt.getTime()) / 86400000) + 1;
+          var pct = totalStops > 0 ? Math.round((stampedStops / totalStops) * 100) : Math.round((dayNum / dur) * 100);
+          pill.classList.add('during');
+          pill.textContent = 'Day ' + dayNum + ' of ' + dur;
+          banner.classList.add('phase-during');
+          banner.innerHTML =
+            '<div class="phase-info">' +
+              '<div class="phase-title-row"><span class="phase-tag">During Trip</span><span class="phase-headline">Day ' + dayNum + ' of ' + dur + ' &bull; ' + stampedStops + '/' + totalStops + ' stops stamped</span></div>' +
+              '<div class="phase-progress-track"><div class="phase-progress-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>' +
+            '<div class="phase-actions">' +
+              '<button type="button" class="btn btn-games btn-sm" id="phase-btn-games">Car Games</button>' +
+            '</div>';
+        } else {
+          var bc = calcBudget(state.planner.budget);
+          pill.classList.add('after');
+          pill.textContent = 'Trip Complete!';
+          banner.classList.add('phase-after');
+          banner.innerHTML =
+            '<div class="phase-info">' +
+              '<div class="phase-title-row"><span class="phase-tag">After Trip</span><span class="phase-headline">Trip Complete! ' + esc(state.planner.title || 'Your Trip') + '</span></div>' +
+              '<div class="phase-sub">' + stampedStops + '/' + totalStops + ' stops stamped' + (bc.total > 0 ? (' &bull; ' + fmtMoney(bc.total) + ' total (' + fmtMoney(bc.per) + '/' + bc.unit + ')') : '') + '</div>' +
+            '</div>' +
+            '<div class="phase-actions">' +
+              '<button type="button" class="btn btn-primary btn-sm" id="phase-btn-archive">Archive Trip</button>' +
+            '</div>';
+        }
+
+        var gBtn = document.getElementById('phase-btn-games');
+        if (gBtn) gBtn.addEventListener('click', openGamesModal);
+        var aBtn = document.getElementById('phase-btn-archive');
+        if (aBtn) aBtn.addEventListener('click', archiveCurrentTrip);
+      }
+
+      function updateBanners() {
+        document.getElementById('welcome-banner').classList.toggle('hidden', state.welcomeDismissed);
+        var doneCount = state.places.filter(function (p) { return p.done; }).length;
+        document.getElementById('backup-nudge').classList.toggle('hidden', state.backupNudgeDismissed || doneCount < 3);
+      }
+
+      function updateCounts() {
+        var total = state.places.length;
+        var done = state.places.filter(function (p) { return p.done; }).length;
+        document.getElementById('header-progress-badge').textContent = done + ' / ' + total + ' stamped';
+        document.getElementById('tab-count-explore').textContent = total;
+        var stops = state.planner.days.reduce(function (a, d) { return a + d.stops.length; }, 0);
+        document.getElementById('tab-count-planner').textContent = stops;
+        var vis = visibleChecklist();
+        var chkDone = vis.filter(function (x) { return x.checked; }).length;
+        document.getElementById('tab-count-checklist').textContent = (vis.length ? Math.round(chkDone / vis.length * 100) : 0) + '%';
+        renderTripPhase();
+        updateBanners();
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          var act = btn.getAttribute('data-tab') === tab;
+          btn.classList.toggle('active', act);
+          btn.setAttribute('aria-selected', String(act));
+        });
+        document.getElementById('view-explore').classList.toggle('hidden', tab !== 'explore');
+        document.getElementById('view-planner').classList.toggle('hidden', tab !== 'planner');
+        document.getElementById('view-checklist').classList.toggle('hidden', tab !== 'checklist');
+      }
+
+      function renderGamesList() {
+        document.getElementById('games-list').innerHTML = CAR_GAMES.map(function (g, i) {
+          return '<div class="game-card' + (i === pickedGameIdx ? ' picked' : '') + '"><div class="game-card-title">' + esc(g.name) + '</div><div class="game-card-rule">' + esc(g.rule) + '</div></div>';
+        }).join('');
+      }
+
+      function openGamesModal() {
+        renderGamesList();
+        document.getElementById('modal-games').classList.remove('hidden');
+      }
+
+      function archiveCurrentTrip() {
+        state.archivedTrips.unshift({
+          id: 'tr-' + Date.now(),
+          title: state.planner.title || 'Saved Trip',
+          startDate: state.planner.startDate,
+          foodPlan: state.planner.foodPlan,
+          days: clone(state.planner.days),
+          budget: clone(state.planner.budget)
+        });
+        state.planner.startDate = getNextSaturdayISO();
+        state.planner.days = buildDays(state.planner.startDate, state.planner.duration, []);
+        saveState();
+        renderAll();
+        toast('Trip archived to Past Trips!', 'success');
+      }
+
+      function itineraryText() {
+        var b = calcBudget(state.planner.budget);
+        var fp = FOOD_PLANS[state.planner.foodPlan] ? FOOD_PLANS[state.planner.foodPlan].label : 'Esky / Picnic';
+        var lines = [
+          'Roam — ' + (state.planner.title || 'Sydney Day Trip'),
+          'Date: ' + (state.planner.startDate ? fmtShortDate(state.planner.startDate) : 'Flexible'),
+          'Food Plan: ' + fp,
+          'Budget: ' + fmtMoney(b.total) + ' total (' + fmtMoney(b.per) + '/' + b.unit + ')',
+          ''
+        ];
+        state.planner.days.forEach(function (d, i) {
+          lines.push((d.label || ('Day ' + (i + 1))) + ':');
+          if (!d.stops.length) lines.push('  (No stops added)');
+          d.stops.forEach(function (st, si) {
+            lines.push('  ' + (si + 1) + '. ' + st.name + (st.note ? ' — ' + st.note : ''));
+          });
+        });
+        return lines.join('\n');
+      }
+
+      function renderExploreChips() {
+        var packBar = document.getElementById('pack-switcher-bar');
+        if (packBar) {
+          if (state.packs.length > 1) {
+            packBar.classList.remove('hidden');
+            packBar.innerHTML = state.packs.map(function (pk) {
+              var isAct = pk.id === state.activePackId;
+              var delHtml = (pk.isDefault || pk.id === DEFAULT_PACK_ID)
+                ? ''
+                : '<button type="button" class="pack-del-btn" data-pack-del="' + esc(pk.id) + '" title="Delete pack" aria-label="Delete ' + esc(pk.name) + '">&times;</button>';
+              return '<button type="button" class="pack-pill' + (isAct ? ' active' : '') + '" data-pack-id="' + esc(pk.id) + '">' + esc(pk.name) + ' (' + pk.places.length + ')' + delHtml + '</button>';
+            }).join('') + '<button type="button" class="pack-pill pack-pill-add" id="btn-pack-import">+ Import</button>';
+          } else {
+            packBar.classList.add('hidden');
+            packBar.innerHTML = '';
+          }
+        }
+
+        var regHtml = '<button type="button" class="chip' + (selRegion === 'ALL' ? ' active' : '') + '" data-region="ALL">All (' + state.places.length + ')</button>';
+        REGIONS.forEach(function (r) {
+          regHtml += '<button type="button" class="chip ' + getRegionTheme(r) + (selRegion === r ? ' active' : '') + '" data-region="' + esc(r) + '">' + esc(r) + '</button>';
+        });
+        document.getElementById('region-chips').innerHTML = regHtml;
+
+        var tagHtml = '<button type="button" class="chip chip-tag' + (selTag === 'ALL' ? ' active' : '') + '" data-tag="ALL">All</button>';
+        ALL_TAGS.forEach(function (t) {
+          tagHtml += '<button type="button" class="chip chip-tag' + (selTag === t ? ' active' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+        });
+        document.getElementById('tag-chips').innerHTML = tagHtml;
+      }
+
+      function getFilteredPlaces() {
+        var q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+        return state.places.filter(function (p) {
+          if (selRegion !== 'ALL' && p.region !== selRegion) return false;
+          if (selTag !== 'ALL' && (!Array.isArray(p.tags) || p.tags.indexOf(selTag) === -1)) return false;
+          if (selStatus === 'todo' && p.done) return false;
+          if (selStatus === 'done' && !p.done) return false;
+          if (q) {
+            var hay = ((p.name || '') + ' ' + (p.region || '') + ' ' + (p.highlight || '') + ' ' + (p.note || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateFilterToggleUI() {
+        var activeCount = 0;
+        if (selRegion !== 'ALL') activeCount++;
+        if (selTag !== 'ALL') activeCount++;
+        if (selStatus !== 'all') activeCount++;
+
+        var btn = document.getElementById('btn-toggle-filters');
+        var label = document.getElementById('filter-btn-label');
+        var drawer = document.getElementById('filter-drawer');
+        var resetBtn = document.getElementById('btn-reset-filters');
+
+        label.textContent = activeCount > 0 ? ('Filter (' + activeCount + ')') : 'Filter';
+        btn.classList.toggle('has-filters', activeCount > 0);
+        btn.classList.toggle('active', filtersOpen);
+        btn.setAttribute('aria-expanded', String(filtersOpen));
+        drawer.classList.toggle('open', filtersOpen);
+        resetBtn.classList.toggle('hidden', activeCount === 0);
+      }
+
+      function renderExplore() {
+        renderExploreChips();
+        updateFilterToggleUI();
+        document.querySelectorAll('.seg-mini-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-status') === selStatus);
+        });
+
+        var list = getFilteredPlaces();
+        document.getElementById('results-meta').textContent = list.length + (list.length === 1 ? ' spot' : ' spots');
+
+        var container = document.getElementById('places-container');
+        var emptyEl = document.getElementById('explore-empty');
+        if (!list.length) {
+          container.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        container.innerHTML = list.map(function (p) {
+          var rc = getRegionTheme(p.region);
+          var isOpen = Boolean(openDrawers[p.id]);
+          var isThump = justStampedId === p.id;
+          var stamp = p.done
+            ? '<span class="passport-stamp' + (isThump ? ' thump' : '') + '">VISITED' + (p.visitedDate ? '<span class="passport-stamp-date">' + esc(fmtShortDate(p.visitedDate)) + '</span>' : '') + '</span>'
+            : '';
+
+          var tagPills = (p.tags || []).map(function (t) { return '<span class="idea-tag">' + esc(t) + '</span>'; }).join('');
+          var ideasHtml = (p.ideas || []).map(function (idea) {
+            return '<div class="idea-item"><div class="idea-tags">' + tagPills + '</div><div>' + esc(idea) + '</div></div>';
+          }).join('');
+
+          return (
+            '<article class="place-card ' + rc + (p.done ? ' done' : '') + (isOpen ? ' open' : '') + '" data-id="' + esc(p.id) + '">' +
+              '<div class="place-summary" data-action="drawer">' +
+                '<div class="place-main">' +
+                  '<div class="place-title-line">' +
+                    '<h3 class="place-name">' + esc(p.name) + '</h3>' +
+                    stamp +
+                  '</div>' +
+                  '<div class="place-meta">' +
+                    '<span class="pill pill-region">' + esc(p.region) + '</span>' +
+                    (p.driveTime ? '<span class="pill">' + esc(p.driveTime) + '</span>' : '') +
+                    (p.custom ? '<span class="pill pill-hint">Custom</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="card-actions">' +
+                  '<a class="icon-btn dir-btn" href="' + mapsDirUrl(p.name, p.custom) + '" target="_blank" rel="noopener noreferrer" title="Directions" data-stop="1">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>' +
+                  '</a>' +
+                  '<button type="button" class="icon-btn plan-btn" data-action="plan" title="Add to Planner">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="12" y1="12" x2="12" y2="16"></line><line x1="10" y1="14" x2="14" y2="14"></line></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn check-btn' + (p.done ? ' done' : '') + '" data-action="toggle" title="Stamp Visited">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="place-drawer">' +
+                '<div class="place-drawer-inner">' +
+                  (p.highlight ? '<p class="drawer-desc">' + esc(p.highlight) + '</p>' : '') +
+                  '<p class="drawer-fee-note">' + esc(p.feeNote || 'Free to enter • Check street/council parking signs') + '</p>' +
+                  '<div class="ideas-heading">Things to Do (Screen-Free)</div>' +
+                  '<div class="ideas-list">' + (ideasHtml || '<div class="idea-item">Explore slowly and enjoy the outdoors.</div>') + '</div>' +
+                  '<div class="journal-grid">' +
+                    '<div class="field">' +
+                      '<label>Date Visited</label>' +
+                      '<div class="date-with-clear">' +
+                        '<input type="date" class="input" data-action="date" value="' + esc(p.visitedDate || '') + '" style="width:auto;" />' +
+                        '<button type="button" class="btn btn-outline btn-sm" data-action="clear-date">Clear</button>' +
+                      '</div>' +
+                      (!p.visitedDate ? '<span class="date-hint">Pick a date</span>' : '') +
+                    '</div>' +
+                    '<div class="field">' +
+                      '<label>Journal Note</label>' +
+                      '<textarea class="textarea" data-action="note" rows="2" placeholder="Parking tips, tide times, favorite moments...">' + esc(p.note || '') + '</textarea>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        justStampedId = null;
+      }
+
+      function renderBudgetUI() {
+        var c = calcBudget(state.planner.budget);
+        var b = state.planner.budget || defaultBudget();
+        document.getElementById('budget-header-badge').textContent = fmtMoney(c.total) + ' total \u2022 ' + fmtMoney(c.per) + '/' + c.unit;
+        document.getElementById('b-total-text').textContent = 'Total: ' + fmtMoney(c.total);
+        document.getElementById('b-per-text').textContent = 'Per ' + c.unit + ': ' + fmtMoney(c.per);
+        document.getElementById('preset-val-park').textContent = fmtMoney(c.parking);
+        document.getElementById('preset-val-food').textContent = fmtMoney(c.food);
+        document.getElementById('preset-val-fuel').textContent = fmtMoney(c.fuel);
+        document.getElementById('preset-val-tolls').textContent = fmtMoney(c.tolls);
+
+        var people = Math.max(1, c.adults + c.kids);
+        document.querySelectorAll('.preset-btn').forEach(function (btn) {
+          var kind = btn.getAttribute('data-preset');
+          var val = parseFloat(btn.getAttribute('data-val')) || 0;
+          var key = btn.getAttribute('data-key');
+          var isAct = false;
+          if (kind === 'park') {
+            if (b.parkKey) isAct = (key === b.parkKey && c.parking === val);
+            else isAct = (c.parking === val && key !== 'pass');
+          } else if (kind === 'fuel') {
+            isAct = (c.fuel === val);
+          } else if (kind === 'tolls') {
+            isAct = (c.tolls === val);
+          } else if (kind === 'food') {
+            isAct = (c.food > 0 && Math.abs(c.food - val * people) < 0.01);
+          }
+          btn.classList.toggle('active', isAct);
+        });
+      }
+
+      function renderPastTrips() {
+        var list = state.archivedTrips || [];
+        document.getElementById('past-trips-count').textContent = String(list.length);
+        document.getElementById('past-trips-list').innerHTML = list.length
+          ? list.map(function (t) {
+              var bc = calcBudget(t.budget);
+              var fpLabel = (t.foodPlan && FOOD_PLANS[t.foodPlan]) ? FOOD_PLANS[t.foodPlan].label : '';
+              return (
+                '<div class="past-trip-item">' +
+                  '<div class="past-trip-top">' +
+                    '<strong>' + esc(t.title || 'Saved Trip') + '</strong>' +
+                    '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+                      '<span class="pill">' + (t.startDate ? esc(fmtShortDate(t.startDate)) : 'Flexible') + '</span>' +
+                      (fpLabel ? '<span class="pill">' + esc(fpLabel) + '</span>' : '') +
+                      (bc.total > 0 ? '<span class="pill">' + fmtMoney(bc.total) + ' \u2022 ' + fmtMoney(bc.per) + '/' + bc.unit + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('')
+          : '<div class="day-empty">No archived trips yet.</div>';
+      }
+
+      function renderPlanner() {
+        document.getElementById('trip-title-input').value = state.planner.title || '';
+        document.getElementById('trip-start-date').value = state.planner.startDate || '';
+        document.getElementById('planner-date-hint').classList.toggle('hidden', Boolean(state.planner.startDate));
+        document.getElementById('trip-duration').value = String(state.planner.duration || state.planner.days.length);
+
+        var fpObj = FOOD_PLANS[state.planner.foodPlan] || FOOD_PLANS.esky;
+        document.getElementById('food-plan-badge').textContent = fpObj.label;
+        document.querySelectorAll('.food-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-food') === state.planner.foodPlan);
+        });
+
+        var b = state.planner.budget || defaultBudget();
+        document.getElementById('b-adults').value = b.adults;
+        document.getElementById('b-kids').value = b.kids;
+        document.getElementById('b-split').value = b.splitMode || 'adults';
+        document.getElementById('b-fuel').value = b.fuel;
+        document.getElementById('b-tolls').value = b.tolls;
+        document.getElementById('b-parking').value = b.parking;
+        document.getElementById('b-food').value = b.food;
+        renderBudgetUI();
+
+        var opts = '<option value="">+ Add Stop from Roam...</option>' + state.places.map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.region) + ')</option>';
+        }).join('');
+
+        document.getElementById('days-container').innerHTML = state.planner.days.map(function (d, idx) {
+          var isCol = Boolean(collapsedDays[d.id]);
+          var ds = state.planner.startDate ? fmtShortDate(addDaysISO(state.planner.startDate, idx)) : '';
+          var stopWord = d.stops.length === 1 ? 'stop' : 'stops';
+
+          var stopsHtml = d.stops.length
+            ? d.stops.map(function (s, si) {
+                return (
+                  '<div class="stop-item" data-day-id="' + esc(d.id) + '" data-stop-id="' + esc(s.id) + '">' +
+                    '<div class="stop-index">' + (si + 1) + '</div>' +
+                    '<div class="stop-info">' +
+                      '<div class="stop-title">' + esc(s.name) + '</div>' +
+                      '<input type="text" class="stop-note-input" data-paction="stop-note" placeholder="Add a note (leave time, parking, food)..." value="' + esc(s.note || '') + '" />' +
+                    '</div>' +
+                    '<div class="stop-actions">' +
+                      '<button type="button" class="mini-icon-btn" data-paction="move-up" title="Move up">&uarr;</button>' +
+                      '<button type="button" class="mini-icon-btn" data-paction="move-down" title="Move down">&darr;</button>' +
+                      '<button type="button" class="mini-icon-btn" data-paction="remove-stop" title="Remove">&times;</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('')
+            : '<div class="day-empty">No stops yet. Pick a spot below!</div>';
+
+          return (
+            '<div class="boarding-card' + (isCol ? ' collapsed' : '') + '" data-day-id="' + esc(d.id) + '">' +
+              '<button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="' + String(!isCol) + '">' +
+                '<div class="boarding-toggle-left">' +
+                  '<span class="stub-pill">Day ' + (idx + 1) + '</span>' +
+                  '<span class="boarding-title-text">' + esc(d.label || ('Day ' + (idx + 1))) + (ds ? ' \u2022 ' + esc(ds) : '') + '</span>' +
+                '</div>' +
+                '<span style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
+                  '<span class="pill" style="background:rgba(255,255,255,0.85);">' + d.stops.length + ' ' + stopWord + '</span>' +
+                  '<svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                '</span>' +
+              '</button>' +
+              '<div class="boarding-main">' +
+                '<input type="text" class="day-label-input" data-paction="rename-day" value="' + esc(d.label) + '" />' +
+                stopsHtml +
+                '<div class="day-add-row">' +
+                  '<select class="select" data-paction="pick-stop">' + opts + '</select>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        renderPastTrips();
+      }
+
+      function renderHostChecklist() {
+        var container = document.getElementById('host-checklist-container');
+        if (!container) return;
+        var items = (Array.isArray(state.hostChecklist) && state.hostChecklist.length > 0)
+          ? state.hostChecklist
+          : clone(DEFAULT_HOST_CHECKLIST);
+        var doneCount = items.filter(function (it) { return it.checked; }).length;
+        var isCollapsed = !hostChecklistOpen;
+
+        container.innerHTML =
+          '<div class="accordion-card host-checklist-card' + (isCollapsed ? ' collapsed' : '') + '">' +
+            '<button type="button" class="accordion-head" data-haction="collapse" aria-expanded="' + String(!isCollapsed) + '">' +
+              '<span>Host Checklist</span>' +
+              '<span style="display:flex; align-items:center; gap:8px;">' +
+                '<span class="pill host-badge">' + doneCount + '/' + items.length + '</span>' +
+                '<svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+              '</span>' +
+            '</button>' +
+            '<div class="accordion-body">' +
+              items.map(function (it) {
+                return (
+                  '<div class="check-row' + (it.checked ? ' done' : '') + '" data-host-id="' + esc(it.id) + '" style="align-items:flex-start;">' +
+                    '<button type="button" class="checkbox-btn' + (it.checked ? ' checked' : '') + '" data-haction="toggle" style="margin-top:2px;">' + (it.checked ? '&#10003;' : '') + '</button>' +
+                    '<span class="check-text"><strong>' + esc(it.title) + '</strong><span class="check-sub">' + esc(it.desc) + '</span></span>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderChecklist() {
+        document.getElementById('meeting-point-input').value = state.meetingPoint || '';
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-mode') === state.checklistMode);
+        });
+
+        var vis = visibleChecklist();
+        var done = vis.filter(function (x) { return x.checked; }).length;
+        var pct = vis.length ? Math.round(done / vis.length * 100) : 0;
+        document.getElementById('pack-meter-text').textContent = 'Pack-Meter: ' + done + ' / ' + vis.length + ' (' + pct + '%)';
+        document.getElementById('pack-meter-bar').style.width = pct + '%';
+        document.getElementById('pack-cheer').textContent =
+          (pct === 100 && vis.length) ? "Car Packed! Let's go!" :
+          (pct >= 60 ? 'Almost ready to roll!' :
+          (pct > 0 ? 'Great start!' : "Let's pack!"));
+
+        document.getElementById('checklist-container').innerHTML = state.checklist.map(function (sec) {
+          var items = sec.items.filter(function (it) { return !(it.familyOnly && state.checklistMode === 'individual'); });
+          var sDone = items.filter(function (it) { return it.checked; }).length;
+          var isCol = Boolean(collapsedSec[sec.id]);
+          return (
+            '<div class="accordion-card' + (isCol ? ' collapsed' : '') + '" data-sec-id="' + esc(sec.id) + '">' +
+              '<button type="button" class="accordion-head" data-caction="collapse" aria-expanded="' + String(!isCol) + '">' +
+                '<span>' + esc(sec.title) + '</span>' +
+                '<span style="display:flex; align-items:center; gap:8px;">' +
+                  '<span class="pill">' + sDone + ' / ' + items.length + '</span>' +
+                  '<svg class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                '</span>' +
+              '</button>' +
+              '<div class="accordion-body">' +
+                items.map(function (it) {
+                  return (
+                    '<div class="check-row' + (it.checked ? ' done' : '') + '" data-sec-id="' + esc(sec.id) + '" data-item-id="' + esc(it.id) + '">' +
+                      '<button type="button" class="checkbox-btn' + (it.checked ? ' checked' : '') + '" data-caction="toggle">' + (it.checked ? '&#10003;' : '') + '</button>' +
+                      '<span class="check-text">' + esc(it.text) + '</span>' +
+                      (it.custom ? '<button type="button" class="mini-icon-btn" data-caction="delete" title="Delete">&times;</button>' : '') +
+                    '</div>'
+                  );
+                }).join('') +
+                '<form class="add-check-form" data-caction="add" data-sec-id="' + esc(sec.id) + '">' +
+                  '<input class="input" type="text" placeholder="+ Add custom item..." required />' +
+                  '<button type="submit" class="btn btn-primary btn-sm">Add</button>' +
+                '</form>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        renderHostChecklist();
+      }
+
+      function exportBackupJson() {
+        var pk = getActivePack();
+        pk.places = state.places;
+        var data = {
+          packs: state.packs,
+          activePackId: state.activePackId,
+          places: state.places,
+          planner: state.planner,
+          archivedTrips: state.archivedTrips,
+          checklistMode: state.checklistMode,
+          meetingPoint: state.meetingPoint,
+          checklist: state.checklist,
+          hostChecklist: state.hostChecklist
+        };
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'roam-backup-' + getTodayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Exported roam-backup.json', 'success');
+      }
+
+      function nameFromSource(source) {
+        if (!source) return '';
+        try {
+          var clean = String(source).split('?')[0].split('#')[0];
+          var parts = clean.split('/');
+          var last = parts[parts.length - 1] || '';
+          last = last.replace(/\.json$/i, '').replace(/[-_]+/g, ' ').trim();
+          if (!last) return '';
+          return last.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function normalizeImportedPlace(item, idx) {
+        if (!item || typeof item !== 'object') return null;
+        var name = String(item.name || '').trim();
+        if (!name) return null;
+        return {
+          id: String(item.id || ('imp-' + Date.now() + '-' + idx)),
+          name: name,
+          region: String(item.region || REGIONS[0]),
+          driveTime: String(item.driveTime || ''),
+          highlight: String(item.highlight || ''),
+          tags: Array.isArray(item.tags) && item.tags.length ? item.tags.map(String) : ['Families'],
+          ideas: Array.isArray(item.ideas) && item.ideas.length ? item.ideas.map(String) : ['Explore slowly and enjoy the outdoors.'],
+          feeNote: String(item.feeNote || 'Free to enter • Check street/council parking signs'),
+          done: Boolean(item.done),
+          visitedDate: typeof item.visitedDate === 'string' ? item.visitedDate : '',
+          note: typeof item.note === 'string' ? item.note : '',
+          custom: Boolean(item.custom)
+        };
+      }
+
+      function importBackupJson(txt, sourceLabel) {
+        try {
+          var p = JSON.parse(txt);
+          var isFullBackup = p && !Array.isArray(p) && Array.isArray(p.packs) && p.packs.length > 0 && p.planner;
+          var incomingList = Array.isArray(p)
+            ? p
+            : (p && Array.isArray(p.places) ? p.places : null);
+
+          // Full backup restore when importing a complete Roam backup file
+          if (isFullBackup && importMode === 'separate' && !document.getElementById('import-pack-name').value.trim()) {
+            state.packs = p.packs;
+            state.activePackId = (p.activePackId && p.packs.some(function (pk) { return pk.id === p.activePackId; }))
+              ? p.activePackId
+              : p.packs[0].id;
+            syncActivePlacesFromPack();
+            if (p.planner && Array.isArray(p.planner.days)) state.planner = p.planner;
+            if (Array.isArray(p.archivedTrips)) state.archivedTrips = p.archivedTrips;
+            if (typeof p.meetingPoint === 'string') state.meetingPoint = p.meetingPoint;
+            if (p.checklistMode === 'individual' || p.checklistMode === 'family') state.checklistMode = p.checklistMode;
+            if (Array.isArray(p.checklist) && p.checklist.length > 0) state.checklist = p.checklist;
+            if (Array.isArray(p.hostChecklist) && p.hostChecklist.length > 0) state.hostChecklist = p.hostChecklist;
+            syncFoodPlanChecklist();
+            saveState();
+            renderAll();
+            document.getElementById('modal-json').classList.add('hidden');
+            toast('Full backup restored successfully!', 'success');
+            return;
+          }
+
+          if (!incomingList || incomingList.length === 0) throw new Error('No places found');
+          var normalized = incomingList.map(normalizeImportedPlace).filter(Boolean);
+          if (!normalized.length) throw new Error('No valid places found');
+
+          if (importMode === 'merge') {
+            var activePk = getActivePack();
+            var existingIds = {};
+            var existingNames = {};
+            activePk.places.forEach(function (pl) {
+              existingIds[String(pl.id).toLowerCase()] = true;
+              existingNames[String(pl.name).trim().toLowerCase()] = true;
+            });
+            var added = 0;
+            normalized.forEach(function (pl) {
+              var idKey = String(pl.id).toLowerCase();
+              var nameKey = String(pl.name).trim().toLowerCase();
+              if (!existingIds[idKey] && !existingNames[nameKey]) {
+                activePk.places.push(pl);
+                existingIds[idKey] = true;
+                existingNames[nameKey] = true;
+                added++;
+              }
+            });
+            state.places = activePk.places;
+            saveState();
+            renderAll();
+            document.getElementById('modal-json').classList.add('hidden');
+            toast('Merged ' + added + ' new ' + (added === 1 ? 'place' : 'places') + ' into ' + activePk.name + '!', 'success');
+          } else {
+            var inputName = (document.getElementById('import-pack-name').value || '').trim();
+            var packName = inputName || (p && p.packName) || nameFromSource(sourceLabel) || ('Imported Pack ' + state.packs.length);
+            var newPackId = 'pack-' + Date.now();
+            state.packs.push({ id: newPackId, name: packName, isDefault: false, places: normalized });
+            state.activePackId = newPackId;
+            syncActivePlacesFromPack();
+            selRegion = 'ALL'; selTag = 'ALL'; selStatus = 'all';
+            document.getElementById('import-pack-name').value = '';
+            document.getElementById('import-url-input').value = '';
+            saveState();
+            renderAll();
+            document.getElementById('modal-json').classList.add('hidden');
+            toast('Added pack "' + packName + '" (' + normalized.length + ' places)!', 'success');
+          }
+        } catch (e) {
+          toast('Invalid JSON — expected a Roam backup or list of places.', 'error');
+        }
+      }
+
+      function renderAll() {
+        renderExplore();
+        renderPlanner();
+        renderChecklist();
+        updateCounts();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!state.welcomeDismissed) { state.welcomeDismissed = true; saveState(); updateBanners(); }
+            switchTab(this.getAttribute('data-tab'));
+          });
+        });
+
+        document.getElementById('btn-dismiss-welcome').addEventListener('click', function () {
+          state.welcomeDismissed = true; saveState(); updateBanners();
+        });
+        document.getElementById('btn-dismiss-nudge').addEventListener('click', function () {
+          state.backupNudgeDismissed = true; saveState(); updateBanners();
+        });
+        document.getElementById('btn-nudge-export').addEventListener('click', function () {
+          exportBackupJson();
+          state.backupNudgeDismissed = true; saveState(); updateBanners();
+        });
+
+        var durOpts = '';
+        for (var d = 1; d <= 7; d++) durOpts += '<option value="' + d + '">' + d + (d === 1 ? ' Day' : ' Days') + '</option>';
+        document.getElementById('trip-duration').innerHTML = durOpts;
+        document.getElementById('add-region').innerHTML = REGIONS.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+        document.getElementById('add-tags-group').innerHTML = ALL_TAGS.map(function (t) { return '<label class="tag-check"><input type="checkbox" value="' + esc(t) + '" checked /> ' + esc(t) + '</label>'; }).join('');
+
+        // Modals
+        document.getElementById('btn-open-games').addEventListener('click', openGamesModal);
+        document.getElementById('btn-pick-game').addEventListener('click', function () {
+          pickedGameIdx = Math.floor(Math.random() * CAR_GAMES.length);
+          var g = CAR_GAMES[pickedGameIdx];
+          document.getElementById('game-spotlight').classList.remove('hidden');
+          document.getElementById('spotlight-title').textContent = g.name;
+          document.getElementById('spotlight-rule').textContent = g.rule;
+          renderGamesList();
+        });
+        document.getElementById('btn-open-add').addEventListener('click', function () { document.getElementById('modal-add').classList.remove('hidden'); });
+        document.getElementById('btn-footer-export').addEventListener('click', exportBackupJson);
+        document.getElementById('btn-footer-import').addEventListener('click', function () { document.getElementById('modal-json').classList.remove('hidden'); });
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+
+        document.querySelectorAll('.import-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            importMode = this.getAttribute('data-imode');
+            document.querySelectorAll('.import-mode-btn').forEach(function (b) {
+              b.classList.toggle('active', b.getAttribute('data-imode') === importMode);
+            });
+            document.getElementById('import-pack-name-wrap').classList.toggle('hidden', importMode !== 'separate');
+          });
+        });
+
+        document.getElementById('btn-fetch-url').addEventListener('click', function () {
+          var urlInput = document.getElementById('import-url-input');
+          var url = (urlInput.value || '').trim();
+          if (!url || !/^https?:\/\//i.test(url)) {
+            toast('Please enter a valid http(s) JSON link.', 'error');
+            return;
+          }
+          var nameInput = document.getElementById('import-pack-name');
+          if (!nameInput.value.trim()) {
+            nameInput.value = nameFromSource(url);
+          }
+          var btn = this;
+          btn.disabled = true;
+          btn.textContent = 'Fetching...';
+          fetch(url)
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            })
+            .then(function (text) {
+              importBackupJson(text, url);
+            })
+            .catch(function () {
+              toast("Couldn't fetch that link — check it's a public raw JSON URL (CORS blocked or invalid link).", 'error');
+            })
+            .finally(function () {
+              btn.disabled = false;
+              btn.textContent = 'Fetch';
+            });
+        });
+
+        document.getElementById('import-file').addEventListener('change', function (e) {
+          var f = e.target.files[0]; if (!f) return;
+          var nameInput = document.getElementById('import-pack-name');
+          if (!nameInput.value.trim()) {
+            nameInput.value = nameFromSource(f.name);
+          }
+          var r = new FileReader();
+          r.onload = function () { importBackupJson(r.result, f.name); e.target.value = ''; };
+          r.readAsText(f);
+        });
+        document.getElementById('btn-import-paste').addEventListener('click', function () {
+          importBackupJson(document.getElementById('import-paste').value, '');
+        });
+        document.querySelectorAll('[data-close]').forEach(function (btn) {
+          btn.addEventListener('click', function () { document.getElementById(this.getAttribute('data-close')).classList.add('hidden'); });
+        });
+
+        // Pack Switcher
+        document.getElementById('pack-switcher-bar').addEventListener('click', function (e) {
+          if (e.target.closest('#btn-pack-import')) {
+            document.getElementById('modal-json').classList.remove('hidden');
+            return;
+          }
+          var delBtn = e.target.closest('[data-pack-del]');
+          if (delBtn) {
+            e.stopPropagation();
+            var delId = delBtn.getAttribute('data-pack-del');
+            if (delId === DEFAULT_PACK_ID) return;
+            state.packs = state.packs.filter(function (pk) { return pk.id !== delId; });
+            if (state.activePackId === delId) {
+              state.activePackId = state.packs[0].id;
+              syncActivePlacesFromPack();
+            }
+            saveState();
+            renderAll();
+            toast('Pack removed.');
+            return;
+          }
+          var pill = e.target.closest('[data-pack-id]');
+          if (pill) {
+            var nextId = pill.getAttribute('data-pack-id');
+            if (nextId !== state.activePackId) {
+              var curPk = getActivePack();
+              curPk.places = state.places;
+              state.activePackId = nextId;
+              syncActivePlacesFromPack();
+              selRegion = 'ALL'; selTag = 'ALL'; selStatus = 'all';
+              saveState();
+              renderAll();
+            }
+          }
+        });
+
+        // Explore
+        document.getElementById('btn-toggle-filters').addEventListener('click', function () {
+          filtersOpen = !filtersOpen;
+          updateFilterToggleUI();
+        });
+        document.getElementById('btn-reset-filters').addEventListener('click', function () {
+          selRegion = 'ALL'; selTag = 'ALL'; selStatus = 'all';
+          document.getElementById('search-input').value = '';
+          renderExplore();
+        });
+        document.getElementById('search-input').addEventListener('input', renderExplore);
+        document.getElementById('region-chips').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-region]'); if (!b) return;
+          selRegion = b.getAttribute('data-region'); renderExplore();
+        });
+        document.getElementById('tag-chips').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-tag]'); if (!b) return;
+          selTag = b.getAttribute('data-tag'); renderExplore();
+        });
+        document.querySelectorAll('.seg-mini-btn').forEach(function (b) {
+          b.addEventListener('click', function () { selStatus = this.getAttribute('data-status'); renderExplore(); });
+        });
+        document.getElementById('btn-surprise').addEventListener('click', function () {
+          var pool = getFilteredPlaces().filter(function (p) { return !p.done; });
+          if (!pool.length) { toast('No unvisited spots in this filter!', 'error'); return; }
+          var pick = pool[Math.floor(Math.random() * pool.length)];
+          openDrawers[pick.id] = true; renderExplore();
+          var el = document.querySelector('.place-card[data-id="' + pick.id + '"]');
+          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('highlight-surprise'); }
+          toast('Surprise pick: ' + pick.name + '!', 'success');
+        });
+
+        document.getElementById('places-container').addEventListener('click', function (e) {
+          if (e.target.closest('[data-stop]')) return;
+          var card = e.target.closest('.place-card'); if (!card) return;
+          var id = card.getAttribute('data-id');
+          var p = state.places.find(function (x) { return x.id === id; }); if (!p) return;
+          var btn = e.target.closest('[data-action]'); if (!btn) return;
+          if (!state.welcomeDismissed) { state.welcomeDismissed = true; saveState(); updateBanners(); }
+          var act = btn.getAttribute('data-action');
+          if (act === 'drawer') {
+            openDrawers[id] = !openDrawers[id]; renderExplore();
+          } else if (act === 'toggle') {
+            p.done = !p.done;
+            if (p.done) { if (!p.visitedDate) p.visitedDate = getTodayISO(); justStampedId = id; }
+            saveState(); renderExplore(); updateCounts();
+            toast(p.done ? ('Stamped: ' + p.name + '!') : 'Moved back to Unvisited', p.done ? 'success' : '');
+          } else if (act === 'clear-date') {
+            p.visitedDate = ''; saveState(); renderExplore(); toast('Visited date cleared.');
+          } else if (act === 'plan') {
+            assignId = id;
+            document.getElementById('assign-spot-name').textContent = p.name;
+            document.getElementById('assign-days-list').innerHTML = state.planner.days.map(function (dy) {
+              return '<button type="button" class="btn btn-outline" style="justify-content:space-between;" data-assign-day="' + esc(dy.id) + '"><span>' + esc(dy.label) + '</span><span>' + dy.stops.length + ' stops</span></button>';
+            }).join('');
+            document.getElementById('modal-assign').classList.remove('hidden');
+          }
+        });
+        document.getElementById('places-container').addEventListener('input', function (e) {
+          if (e.target.getAttribute('data-action') !== 'note') return;
+          var p = state.places.find(function (x) { return x.id === e.target.closest('.place-card').getAttribute('data-id'); });
+          if (p) { p.note = e.target.value; saveState(); }
+        });
+        document.getElementById('places-container').addEventListener('change', function (e) {
+          if (e.target.getAttribute('data-action') !== 'date') return;
+          var p = state.places.find(function (x) { return x.id === e.target.closest('.place-card').getAttribute('data-id'); });
+          if (p) { p.visitedDate = e.target.value || ''; saveState(); renderExplore(); }
+        });
+
+        document.getElementById('assign-days-list').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-assign-day]'); if (!btn || !assignId) return;
+          var dy = state.planner.days.find(function (x) { return x.id === btn.getAttribute('data-assign-day'); });
+          var p = state.places.find(function (x) { return x.id === assignId; });
+          if (dy && p) {
+            dy.stops.push({ id: 'st-' + Date.now(), name: p.name, note: p.note || '' });
+            saveState(); renderPlanner(); updateCounts();
+            document.getElementById('modal-assign').classList.add('hidden');
+            toast('Added to ' + dy.label, 'success');
+          }
+        });
+
+        document.getElementById('form-add-spot').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('add-name').value.trim();
+          var tags = [];
+          document.querySelectorAll('#add-tags-group input:checked').forEach(function (inp) { tags.push(inp.value); });
+          if (!tags.length) tags = ['Families'];
+          state.places.unshift({
+            id: 'c-' + Date.now(), name: name,
+            region: document.getElementById('add-region').value,
+            driveTime: document.getElementById('add-drive').value.trim(),
+            highlight: document.getElementById('add-highlight').value.trim(),
+            tags: tags, ideas: ['Take it slow and enjoy the outdoors.', 'Leave no trace.'],
+            feeNote: 'Custom spot • Check local signs',
+            done: false, visitedDate: '', note: '', custom: true
+          });
+          saveState(); this.reset();
+          document.getElementById('modal-add').classList.add('hidden');
+          renderAll(); toast('Added "' + name + '"', 'success');
+        });
+
+        // Planner
+        document.getElementById('trip-title-input').addEventListener('input', function (e) { state.planner.title = e.target.value; saveState(); renderTripPhase(); });
+        document.getElementById('trip-start-date').addEventListener('change', function (e) {
+          state.planner.startDate = e.target.value || '';
+          state.planner.days = buildDays(state.planner.startDate, state.planner.days.length, state.planner.days);
+          saveState(); renderPlanner(); renderTripPhase();
+        });
+        document.getElementById('btn-clear-start-date').addEventListener('click', function () {
+          state.planner.startDate = '';
+          state.planner.days = buildDays('', state.planner.days.length, state.planner.days);
+          saveState(); renderPlanner(); renderTripPhase(); toast('Start date cleared.');
+        });
+        document.getElementById('btn-next-sat').addEventListener('click', function () {
+          var sat = getNextSaturdayISO();
+          state.planner.startDate = sat;
+          state.planner.days = buildDays(sat, state.planner.days.length, state.planner.days);
+          saveState(); renderPlanner(); renderTripPhase(); toast('Set to next Saturday (' + fmtShortDate(sat) + ')!', 'success');
+        });
+        document.getElementById('btn-build-days').addEventListener('click', function () {
+          var start = document.getElementById('trip-start-date').value || '';
+          var dur = parseInt(document.getElementById('trip-duration').value, 10) || 2;
+          state.planner.startDate = start; state.planner.duration = dur;
+          state.planner.days = buildDays(start, dur, state.planner.days);
+          saveState(); renderPlanner(); updateCounts(); toast('Built ' + dur + ' day ' + (dur === 1 ? 'card!' : 'cards!'), 'success');
+        });
+
+        document.getElementById('btn-toggle-food').addEventListener('click', function () {
+          var col = document.getElementById('food-plan-card').classList.toggle('collapsed');
+          this.setAttribute('aria-expanded', String(!col));
+        });
+        document.getElementById('btn-toggle-budget').addEventListener('click', function () {
+          var col = document.getElementById('budget-card').classList.toggle('collapsed');
+          this.setAttribute('aria-expanded', String(!col));
+        });
+        document.getElementById('btn-toggle-past').addEventListener('click', function () {
+          var col = document.getElementById('past-trips-card').classList.toggle('collapsed');
+          this.setAttribute('aria-expanded', String(!col));
+        });
+
+        document.querySelectorAll('.food-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var fp = this.getAttribute('data-food');
+            state.planner.foodPlan = fp;
+            var people = (parseInt(state.planner.budget.adults, 10) || 1) + (parseInt(state.planner.budget.kids, 10) || 0);
+            state.planner.budget.food = FOOD_PLANS[fp].costPerPerson * people;
+            syncFoodPlanChecklist();
+            saveState(); renderPlanner(); renderChecklist(); updateCounts();
+            toast('Synced Checklist & Budget for ' + FOOD_PLANS[fp].label + '!', 'success');
+          });
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var kind = this.getAttribute('data-preset');
+            var val = parseFloat(this.getAttribute('data-val')) || 0;
+            var key = this.getAttribute('data-key') || '';
+            if (!state.planner.budget) state.planner.budget = defaultBudget();
+            if (kind === 'park') { state.planner.budget.parking = val; state.planner.budget.parkKey = key; }
+            else if (kind === 'fuel') state.planner.budget.fuel = val;
+            else if (kind === 'tolls') state.planner.budget.tolls = val;
+            else if (kind === 'food') {
+              var people = (parseInt(state.planner.budget.adults, 10) || 1) + (parseInt(state.planner.budget.kids, 10) || 0);
+              state.planner.budget.food = val * people;
+            }
+            saveState(); renderPlanner(); toast('Budget updated!', 'success');
+          });
+        });
+
+        ['b-adults', 'b-kids', 'b-split', 'b-fuel', 'b-tolls', 'b-parking', 'b-food'].forEach(function (id) {
+          document.getElementById(id).addEventListener(id === 'b-split' ? 'change' : 'input', function () {
+            state.planner.budget = {
+              adults: parseInt(document.getElementById('b-adults').value, 10) || 1,
+              kids: parseInt(document.getElementById('b-kids').value, 10) || 0,
+              splitMode: document.getElementById('b-split').value,
+              fuel: parseFloat(document.getElementById('b-fuel').value) || 0,
+              tolls: parseFloat(document.getElementById('b-tolls').value) || 0,
+              parking: parseFloat(document.getElementById('b-parking').value) || 0,
+              food: parseFloat(document.getElementById('b-food').value) || 0,
+              parkKey: state.planner.budget.parkKey || ''
+            };
+            saveState(); renderBudgetUI(); renderTripPhase();
+          });
+        });
+
+        document.getElementById('btn-copy-plan').addEventListener('click', function () {
+          toast(copyText(itineraryText()) ? 'Trip plan copied!' : 'Copy failed', 'success');
+        });
+        document.getElementById('btn-share-wa').addEventListener('click', function () {
+          window.open('https://wa.me/?text=' + encodeURIComponent(itineraryText()), '_blank', 'noopener,noreferrer');
+        });
+        document.getElementById('btn-archive-trip').addEventListener('click', archiveCurrentTrip);
+        document.getElementById('btn-clear-plan').addEventListener('click', function () {
+          state.planner.days.forEach(function (dy) { dy.stops = []; });
+          saveState(); renderPlanner(); updateCounts(); toast('Planner cleared.');
+        });
+
+        document.getElementById('days-container').addEventListener('change', function (e) {
+          if (e.target.getAttribute('data-paction') !== 'pick-stop') return;
+          var pid = e.target.value; if (!pid) return;
+          var dy = state.planner.days.find(function (x) { return x.id === e.target.closest('.boarding-card').getAttribute('data-day-id'); });
+          var p = state.places.find(function (x) { return x.id === pid; });
+          if (dy && p) { dy.stops.push({ id: 'st-' + Date.now(), name: p.name, note: '' }); saveState(); renderPlanner(); updateCounts(); }
+        });
+        document.getElementById('days-container').addEventListener('input', function (e) {
+          var act = e.target.getAttribute('data-paction');
+          if (act === 'rename-day') {
+            var dy = state.planner.days.find(function (x) { return x.id === e.target.closest('.boarding-card').getAttribute('data-day-id'); });
+            if (dy) { dy.label = e.target.value; saveState(); }
+          } else if (act === 'stop-note') {
+            var stEl = e.target.closest('.stop-item');
+            var dy2 = state.planner.days.find(function (x) { return x.id === stEl.getAttribute('data-day-id'); });
+            var st = dy2 && dy2.stops.find(function (x) { return x.id === stEl.getAttribute('data-stop-id'); });
+            if (st) { st.note = e.target.value; saveState(); }
+          }
+        });
+        document.getElementById('days-container').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-paction]'); if (!btn) return;
+          var act = btn.getAttribute('data-paction');
+          if (act === 'collapse-day') {
+            var did = btn.closest('.boarding-card').getAttribute('data-day-id');
+            collapsedDays[did] = !collapsedDays[did];
+            renderPlanner();
+            return;
+          }
+          var stEl = btn.closest('.stop-item'); if (!stEl) return;
+          var dy = state.planner.days.find(function (x) { return x.id === stEl.getAttribute('data-day-id'); }); if (!dy) return;
+          var idx = dy.stops.findIndex(function (x) { return x.id === stEl.getAttribute('data-stop-id'); }); if (idx === -1) return;
+          if (act === 'remove-stop') dy.stops.splice(idx, 1);
+          else if (act === 'move-up' && idx > 0) { var t = dy.stops[idx - 1]; dy.stops[idx - 1] = dy.stops[idx]; dy.stops[idx] = t; }
+          else if (act === 'move-down' && idx < dy.stops.length - 1) { var t2 = dy.stops[idx + 1]; dy.stops[idx + 1] = dy.stops[idx]; dy.stops[idx] = t2; }
+          saveState(); renderPlanner(); updateCounts();
+        });
+
+        // Checklist & Host Checklist
+        document.getElementById('meeting-point-input').addEventListener('input', function (e) { state.meetingPoint = e.target.value; saveState(); });
+        document.getElementById('btn-copy-emergency').addEventListener('click', function () {
+          var t = 'EMERGENCY (Australia): Call 000 (works offline on mobile)\nGroup Meeting Point: ' + (state.meetingPoint || 'Not set');
+          toast(copyText(t) ? 'Emergency card copied!' : 'Copy failed', 'success');
+        });
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          b.addEventListener('click', function () { state.checklistMode = this.getAttribute('data-mode'); saveState(); renderChecklist(); updateCounts(); });
+        });
+        document.getElementById('btn-reset-checklist').addEventListener('click', function () {
+          state.checklist.forEach(function (sec) { sec.items.forEach(function (it) { it.checked = false; }); });
+          saveState(); renderChecklist(); updateCounts(); toast('Packing checkmarks reset.');
+        });
+        document.getElementById('checklist-container').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-caction]'); if (!btn) return;
+          var act = btn.getAttribute('data-caction');
+          if (act === 'collapse') {
+            var sid = btn.closest('.accordion-card').getAttribute('data-sec-id');
+            collapsedSec[sid] = !collapsedSec[sid]; renderChecklist();
+          } else if (act === 'toggle') {
+            var row = btn.closest('.check-row');
+            var sec = state.checklist.find(function (x) { return x.id === row.getAttribute('data-sec-id'); });
+            var it = sec && sec.items.find(function (x) { return x.id === row.getAttribute('data-item-id'); });
+            if (it) { it.checked = !it.checked; saveState(); renderChecklist(); updateCounts(); }
+          } else if (act === 'delete') {
+            var row2 = btn.closest('.check-row');
+            var sec2 = state.checklist.find(function (x) { return x.id === row2.getAttribute('data-sec-id'); });
+            if (sec2) { sec2.items = sec2.items.filter(function (x) { return x.id !== row2.getAttribute('data-item-id'); }); saveState(); renderChecklist(); updateCounts(); }
+          }
+        });
+        document.getElementById('checklist-container').addEventListener('submit', function (e) {
+          var f = e.target.closest('form[data-caction="add"]'); if (!f) return; e.preventDefault();
+          var inp = f.querySelector('input');
+          var sec = state.checklist.find(function (x) { return x.id === f.getAttribute('data-sec-id'); });
+          if (sec && inp.value.trim()) {
+            sec.items.push({ id: 'ci-' + Date.now(), text: inp.value.trim(), checked: false, custom: true });
+            saveState(); renderChecklist(); updateCounts();
+          }
+        });
+
+        document.getElementById('host-checklist-container').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-haction]'); if (!btn) return;
+          var act = btn.getAttribute('data-haction');
+          if (act === 'collapse') {
+            hostChecklistOpen = !hostChecklistOpen;
+            renderHostChecklist();
+          } else if (act === 'toggle') {
+            var row = btn.closest('.check-row');
+            var hid = row && row.getAttribute('data-host-id');
+            if (!Array.isArray(state.hostChecklist)) state.hostChecklist = clone(DEFAULT_HOST_CHECKLIST);
+            var item = state.hostChecklist.find(function (x) { return x.id === hid; });
+            if (item) {
+              item.checked = !item.checked;
+              saveState();
+              renderHostChecklist();
+            }
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
+

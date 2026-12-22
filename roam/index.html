@@ -466,6 +466,7 @@
           <div class="field"><label for="trip-start-date">Or pick a date</label><input id="trip-start-date" class="input" type="date" /></div>
           <h3>How many days?</h3>
           <div id="trip-duration" class="choices days"></div>
+          <p id="trip-dates" class="check-open"></p>
         </div>
 
         <div class="step" data-step="1">
@@ -817,15 +818,16 @@
       document.querySelectorAll('[data-stage]').forEach(function(x){var a=x.dataset.stage===cur;x.classList.toggle('active',a);x.setAttribute('aria-pressed',String(a));});
       ['before','during','after'].forEach(function(k){$('stage-'+k).classList.toggle('hidden',k!==cur);});
       document.querySelectorAll('.step').forEach(function(x){x.classList.toggle('on',+x.dataset.step===step);});
+      $('trip-dates').textContent=tripDates()||'No date yet. You can add one any time.';
       $('step-count').textContent='Question '+(step+1)+' of '+STEPS;
       if(step===STEPS-1)$('step-count').textContent='All set';
       $('step-bar').style.width=Math.round((step+1)/STEPS*100)+'%';
       $('step-back').style.visibility=step?'visible':'hidden';
       $('step-next').textContent=step===STEPS-1?'Done':step===STEPS-2?'Finish':'Next';
       var v=visCheck(),pk=v.filter(function(x){return x.checked;}).length;
-      $('ready-summary').innerHTML='<p><strong>'+(state.planner.startDate?esc(shortDate(state.planner.startDate)):'Any day')+'</strong>, '+t.days+(t.days===1?' day':' days')+', '+stopsWord(t.total)+'</p><p>'+money(b.total)+' total, '+money(b.per)+' per '+b.unit+'</p><p>'+pk+' of '+v.length+' things packed</p>';
+      $('ready-summary').innerHTML='<p><strong>'+(esc(tripDates())||'Any day')+'</strong>, '+t.days+(t.days===1?' day':' days')+', '+stopsWord(t.total)+'</p><p>'+money(b.total)+' total, '+money(b.per)+' per '+b.unit+'</p><p>'+pk+' of '+v.length+' things packed</p>';
       var line=function(x,here){return '<div class="stop-line">'+(x.done?'<span class="tick" aria-label="Stamped">&#10003;</span>':'')+'<div><strong>'+esc(x.s.name)+'</strong><small>'+esc(x.s.note||'')+'</small></div>'+(here&&!x.done?dirBtn(x.s.name,'btn-outline')+'<button type="button" class="btn btn-primary btn-sm" data-here="'+esc(x.s.id)+'">We’re here</button>':'')+'</div>';};
-      var byDay=state.planner.days.map(function(d,i){var a=t.all.filter(function(x){return x.day===i;});return a.length?'<h3>Day '+(i+1)+(d.date?', '+esc(shortDate(d.date)):'')+'</h3>'+a.map(function(x){return line(x,true);}).join(''):'';}).join('');
+      var byDay=state.planner.days.map(function(d,i){var a=t.all.filter(function(x){return x.day===i;});return a.length?'<h3>Day '+(i+1)+(d.date?', '+esc(dayDate(d.date)):'')+'</h3>'+a.map(function(x){return line(x,true);}).join(''):'';}).join('');
       $('during-body').innerHTML='<h2>'+(t.phase==='during'?(t.next?'Next: '+esc(t.next.s.name):t.total?'That’s every stop for today':'A free day'):t.phase==='before'?(t.n===null?'Your trip, once you set off':(t.n===-1?'1 day':-t.n+' days')+' to go'):'Your stops')+'</h2>'+(byDay||'<p class="hint">Add a stop and it will show here on the day.</p>')+'<button type="button" class="btn btn-surprise wide" data-t="game">Play a car game</button><button type="button" class="btn btn-outline wide" data-t="edit">Change the plan</button>'+(state.meetingPoint?'<p class="hint" style="margin:16px 0 0;">Meeting point: <strong>'+esc(state.meetingPoint)+'</strong></p>':'');
       $('after-body').innerHTML='<h2>'+(t.done?'What a trip':'Remember this one')+'</h2><p class="hint">'+t.done+' of '+stopsWord(t.total)+' stamped, '+money(b.total)+' total ('+money(b.per)+' per '+b.unit+')</p>';
     }
@@ -884,6 +886,9 @@
     var nextSat = function(){var d=new Date(),df=(6-d.getDay()+7)%7||7;d.setDate(d.getDate()+df);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
     var parseISO = function(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]);};
     var addDays = function(s,o){var d=parseISO(s);if(!d)return '';d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    // "Sat 26 Dec". Ranges: "Sat 26 Dec to Sun 27 Dec".
+    var dayDate = function(s){var d=parseISO(s);return d?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+shortDate(s):'';};
+    var tripDates = function(){var pl=state.planner,n=pl.days.length;return !parseISO(pl.startDate)?'':dayDate(pl.startDate)+(n>1?' to '+dayDate(addDays(pl.startDate,n-1)):'');};
     var shortDate = function(s){if(!s)return '';var p=s.split('-');return +p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1];};
     var STAMPS = ['#FFC72C','#5CC8F2','#F4F1E6','#9DB8FF','#A6E05A','#3FD0B0','#FF8A6B','#F7A8C9','#FFA63D','#D3B6FF'];
     var driveMins = function(t){var h=/(\d+)\s*hr/.exec(t||''),m=/(\d+)\s*min/.exec(t||'');return h||m?(h?h[1]*60:0)+(m?+m[1]:0):null;};
@@ -1012,7 +1017,7 @@
       $('places-container').innerHTML=arr.map(function(p){
         var o=!!openDr[p.id],st=p.done?'<span class="passport-stamp'+(stampId===p.id?' thump':'')+'">VISITED'+(p.visitedDate?'<span>'+esc(shortDate(p.visitedDate))+'</span>':'')+'</span>':'';
         var day=planDay(p.name),chev='<svg class="row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
-        var daySel='<div class="field"><label for="plan-'+esc(p.id)+'">In your plan</label><select id="plan-'+esc(p.id)+'" class="select" data-action="pick-day"><option value="">Not in the plan</option>'+state.planner.days.map(function(d,n){return'<option value="'+esc(d.id)+'"'+(day===n?' selected':'')+'>Day '+(n+1)+(d.date?', '+esc(shortDate(d.date)):'')+'</option>';}).join('')+'</select></div>';
+        var daySel='<div class="field"><label for="plan-'+esc(p.id)+'">In your plan</label><select id="plan-'+esc(p.id)+'" class="select" data-action="pick-day"><option value="">Not in the plan</option>'+state.planner.days.map(function(d,n){return'<option value="'+esc(d.id)+'"'+(day===n?' selected':'')+'>Day '+(n+1)+(d.date?', '+esc(dayDate(d.date)):'')+'</option>';}).join('')+'</select></div>';
         return '<article class="place-card'+(p.done?' done':'')+(o?' open':'')+'" data-id="'+esc(p.id)+'"><div class="place-summary" data-action="drawer"><div class="place-main"><div class="place-title-line"><h3 class="place-name"><button type="button" class="name-btn" data-action="drawer" aria-expanded="'+o+'">'+esc(p.name.replace(/\S+$/,''))+'<span style="white-space:nowrap;">'+esc((/\S+$/.exec(p.name)||[""])[0])+chev+'</span></button></h3>'+st+'</div>'+(p.highlight?'<p class="place-desc">'+esc(p.highlight)+'</p>':'')+'<p class="place-where">'+esc([p.region,fromCity(p)].filter(Boolean).join(', '))+'</p>'+'</div><button type="button" class="add-btn'+(day>-1?' on':'')+'" data-action="plan" aria-pressed="'+(day>-1)+'" aria-label="'+(day>-1?'Remove '+esc(p.name)+' from the plan':'Add '+esc(p.name)+' to the plan')+'">'+(day>-1?'&#10003;':'+')+'</button></div><div class="place-drawer">'+'<ul class="ideas-list">'+p.ideas.map(function(i){return'<li class="idea-item">'+esc(i)+'</li>';}).join('')+'</ul><p class="place-facts">'+esc(p.feeNote)+(p.tags.length?'<br>Good for: '+esc(p.tags.join(', ')):'')+'</p><div class="place-go"><a class="btn btn-primary" href="'+esc(mapsUrl(p))+'" target="_blank" rel="noopener noreferrer" data-stop="1">Directions</a><button type="button" class="btn '+(p.done?'btn-outline':'btn-surprise')+'" data-action="toggle">'+(p.done?'Remove stamp':'We’ve been here')+'</button></div>'+daySel+(p.done||p.note?'<div class="journal-grid" style="margin-top:12px;"><div class="field"><label>Date Visited</label><div class="date-with-clear"><input type="date" class="input" data-action="date" value="'+esc(p.visitedDate)+'" style="width:auto;"/><button type="button" class="btn btn-outline btn-sm" data-action="clear-date">Clear</button></div></div><div class="field"><label>Note</label><textarea class="textarea" data-action="note" rows="2" aria-label="Note" placeholder="What made everyone laugh?">'+esc(p.note)+'</textarea></div></div>':'')+(p.custom?'<button type="button" class="btn btn-soft-danger btn-sm" data-action="remove" style="margin-top:8px;">Delete</button>':'')+'</div></article>';
       }).join('');
       stampId=null;
@@ -1036,7 +1041,7 @@
       var b=state.planner.budget;$('b-adults').value=b.adults;$('b-kids').value=b.kids;$('b-split').value=b.splitMode||'adults';$('b-fuel').value=b.fuel;$('b-tolls').value=b.tolls;$('b-parking').value=b.parking;$('b-food').value=b.food;renderBudget();
       var opts='<option value="">+ Add Stop...</option>'+state.places.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>';}).join('');
       $('days-container').innerHTML=state.planner.days.map(function(d,i){
-        var col=!!colDay[d.id],ds=state.planner.startDate?shortDate(addDays(state.planner.startDate,i)):'';
+        var col=!!colDay[d.id],ds=state.planner.startDate?dayDate(addDays(state.planner.startDate,i)):'';
         return '<div class="boarding-card'+(col?' collapsed':'')+'" data-day-id="'+esc(d.id)+'"><button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="'+!col+'"><span style="display:flex;align-items:center;gap:8px;"><span class="stub-pill">Day '+(i+1)+'</span><span>'+(ds?esc(ds):'Any day')+'</span></span><span style="display:flex;align-items:center;gap:6px;"><span class="pill">'+d.stops.length+'</span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></span></button><div class="boarding-main">'+(d.stops.length?d.stops.map(function(s,si){return'<div class="stop-item" data-day-id="'+esc(d.id)+'" data-stop-id="'+esc(s.id)+'"><div class="stop-index">'+(si+1)+'</div><div class="stop-info"><strong>'+esc(s.name)+'</strong><input type="text" class="stop-note-input" data-paction="stop-note" aria-label="Note for this stop" placeholder="Add a note" value="'+esc(s.note||'')+'"/></div><div style="display:flex;flex-direction:column;"><button type="button" class="mini-icon-btn" data-paction="up" aria-label="Move up">&uarr;</button><button type="button" class="mini-icon-btn" data-paction="down" aria-label="Move down">&darr;</button><button type="button" class="mini-icon-btn" data-paction="rm" aria-label="Remove stop">&times;</button></div></div>';}).join(''):'<div class="day-empty">No stops yet.</div>')+'<select class="select" aria-label="Add a stop" data-paction="pick">'+opts+'</select></div></div>';
       }).join('');
       $('past-trips-count').textContent=state.archivedTrips.length;
@@ -1094,7 +1099,17 @@
       var p=findPlace(id);if(!p)return;if(planDay(p.name)>-1){setPlan(p,-1);return;}
       var i=state.planner.days.findIndex(function(d){return d.stops.length<3;});setPlan(p,i<0?state.planner.days.length-1:i);
     }
-    function planText(){var b=calcBudget(state.planner.budget);return ['Roam — '+state.planner.title,'Date: '+(state.planner.startDate?shortDate(state.planner.startDate):'Flexible'),'Budget: '+money(b.total)+' ('+money(b.per)+'/'+b.unit+')'].concat(state.planner.days.map(function(d,i){return '\nDay '+(i+1)+': '+(d.stops.map(function(s){return s.name;}).join(', ')||'(empty)');})).join('\n');}
+    function planText(){
+      var pl=state.planner,b=calcBudget(pl.budget),out=[pl.title||'Our trip',tripDates()||'Date to be decided'];
+      pl.days.forEach(function(d,i){
+        out.push('','Day '+(i+1)+(pl.startDate?', '+dayDate(addDays(pl.startDate,i)):''));
+        if(!d.stops.length)out.push('Nothing planned yet');
+        d.stops.forEach(function(s,n){out.push((n+1)+'. '+s.name+(s.note?' ('+s.note.trim()+')':''));});
+      });
+      out.push('','Food: '+FOODS[pl.foodPlan].label,'Cost: '+money(b.total)+' total, '+money(b.per)+' per '+b.unit);
+      if(state.meetingPoint)out.push('Meeting point: '+state.meetingPoint);
+      return out.join('\n');
+    }
     function exportJson(){getPack().places=state.places;var blob=new Blob([JSON.stringify({packs:state.packs,activePackId:state.activePackId,planner:state.planner,archivedTrips:state.archivedTrips,checklistMode:state.checklistMode,meetingPoint:state.meetingPoint,checklist:state.checklist,hostChecklist:state.hostChecklist},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roam-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},10000);toast('Backup exported.','success');}
     function importJson(txt,src){
       try{

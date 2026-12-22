@@ -365,6 +365,9 @@
     .idea-row span { flex:1; min-width:0; } .idea-row strong,.idea-row small { display:block; line-height:1.3; } .idea-row small { font-size:.9rem; color:var(--text-muted); }
     .idea-row b { flex:none; min-width:32px; text-align:center; color:var(--primary); font-size:1.4rem; } .idea-row:disabled { opacity:.6; } .idea-row:disabled b { font-size:.85rem; }
     #stop-ideas .btn { margin-top:12px; white-space:normal; }
+    .other-trips { max-width:640px; margin:18px auto 0; } .other-trips h3 { margin:0 0 4px; font-size:1.1rem; }
+    .other-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); } .other-row span { flex:1; min-width:0; overflow-wrap:anywhere; } .other-row strong,.other-row small { display:block; } .other-row small { color:var(--text-muted); font-size:.9rem; } .other-trips .add-stop { margin-top:14px; }
+    .hero-offer { background:rgba(255,255,255,.88); color:#17303A; border-radius:12px; padding:4px 14px; font-weight:600; }
     /* The plan: one page, tap a line to change it */
     .plan-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } .plan-head h2 { margin:0; } .plan-head p { margin:4px 0 0; font-size:1.06rem; color:var(--text-muted); }
     .link-btn { border:0; background:none; color:var(--ocean); font-weight:700; text-decoration:underline; min-height:44px; padding:0 4px; flex:none; }
@@ -410,6 +413,7 @@
       <div id="hero-line" class="hero-line hidden"></div>
       <p id="hero-desc" class="hero-desc"></p>
       <div id="hero-actions" class="hero-actions"></div>
+      <div id="hero-offer" class="hero-offer hidden"></div>
     </div>
   </section>
 
@@ -601,6 +605,7 @@
           <div class="accordion-body"><div id="past-trips-list"></div></div>
         </div>
       </div>
+      <div id="other-trips" class="other-trips"></div>
     </section>
 
     <!-- CHECKLIST -->
@@ -907,6 +912,8 @@
       $('btn-pick-first').classList.toggle('hidden',!!t.total);
       if(!t.total)$('share-more').classList.add('hidden');
       $('btn-share-any').classList.toggle('hidden',!navigator.share);
+      document.querySelector('#stage-after .guide').classList.toggle('hidden',!t.total);
+      renderOthers();
       $('btn-past').textContent=state.archivedTrips.length?'Past trips ('+state.archivedTrips.length+')':'';
       $('cost-food').textContent=on.food&&b.food?'Includes '+money(b.food)+' for food.':'';
       var line=function(x,here){return '<div class="stop-line">'+(x.done?'<span class="tick" aria-label="Stamped">&#10003;</span>':'')+'<div><strong>'+esc(x.s.name)+'</strong><small>'+esc(lineFor(x.s.name))+'</small>'+(x.s.note?'<small class="own-note">'+esc(x.s.note)+'</small>':'')+'</div>'+(here&&!x.done?dirBtn(x.s.name,'btn-outline')+'<button type="button" class="btn btn-primary btn-sm" data-here="'+esc(x.s.id)+'">We’re here</button>':'')+'</div>';};
@@ -975,32 +982,80 @@
     function describe(pl){var keep=state.planner,o;state.planner=pl;o={title:trip().title,dates:tripDates()||'Date to be decided',meet:meetText()};state.planner=keep;return o;}
     function openInvite(txt){
       var got=readTrip(txt);if(!got){toast('That trip link is not complete. Ask your friend to send it again.','error');return false;}
-      var mine=state.planner;
+      var mine=state.planner,kept=got.planner.id&&state.trips.find(function(x){return x.planner.id===got.planner.id;});
+      if(kept&&got.planner.sent<=(kept.planner.sent||0)){clearLink();openTrip();toast('You already have this. It’s in your other trips.','success');return true;}
       if(got.planner.id&&got.planner.id===mine.id&&trip().total&&got.planner.sent<=(mine.sent||0)){clearLink();openTrip();toast('You already have this trip.','success');return true;}
       invite=got;edit=null;switchTab('explore');showPanel('invite');return true;
     }
     function clearLink(){if(/^#trip=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}
     function inviteHtml(){
-      var pl=invite.planner,d=describe(pl),t=trip(),same=pl.id&&pl.id===state.planner.id&&t.total,many=pl.days.length>1;
+      var pl=invite.planner,d=describe(pl),t=trip(),same=pl.id&&((pl.id===state.planner.id&&t.total)||state.trips.some(function(x){return x.planner.id===pl.id;})),many=pl.days.length>1;
       var about=function(n){var x=invite.extra.find(function(e){return e.name===n;});return x&&x.line||lineFor(n);};
       var ios=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&hosted;
       return '<h2>'+(same?'“'+esc(d.title)+'” has changed':'Join “'+esc(d.title)+'”?')+'</h2><p><strong>'+esc(d.dates)+'</strong>'+(d.meet?'<br>Meet: '+esc(d.meet):'')+'</p>'+
         '<ul class="invite-stops">'+pl.days.map(function(x,i){return x.stops.map(function(s){return '<li>'+(many?'<b>Day '+(i+1)+':</b> ':'')+esc(s.name)+(s.note?' <span>('+esc(s.note)+')</span>':'')+(about(s.name)?'<small>'+esc(about(s.name))+'</small>':'')+'</li>';}).join('');}).join('')+'</ul>'+
-        (!same&&t.total?'<p>This replaces your current plan, '+esc(t.title)+'. You can undo it.</p>':'')+
+        (t.total&&pl.id!==state.planner.id?'<p>Your current plan, '+esc(t.title)+', moves to your other trips.</p>':'')+
         '<div class="toolbar-actions"><button type="button" class="btn btn-primary" data-t="join">'+(same?'Update my plan':'Join this trip')+'</button><button type="button" class="btn btn-outline" data-t="not-now">Not now</button></div>'+
         (ios?'<p style="margin:14px 0 0;font-size:.92rem;">Is Roam on your Home Screen? <button type="button" class="link-btn" data-t="copy-link">Copy the link</button>, open Roam there, and choose “Paste a trip link” in Planner.</p>':'');
     }
     function joinTrip(){
-      var got=invite,pl=got.planner,same=pl.id&&pl.id===state.planner.id,old={};
-      if(same)state.planner.days.forEach(function(d){d.stops.forEach(function(s){if(s.done)old[s.name]=1;});});
+      var got=invite,pl=got.planner,active=pl.id&&pl.id===state.planner.id&&trip().total,other=!active&&pl.id&&state.trips.find(function(x){return x.planner.id===pl.id;}),had=active?state.planner:other&&other.planner,old={};
+      if(had)had.days.forEach(function(d){d.stops.forEach(function(s){if(s.done)old[s.name]=1;});});
       invite=null;clearLink();showPanel('');
-      undoable(same?'Plan updated.':'You’re in!',function(){
+      undoable(had?'Plan updated.':'You’re in!',function(){
         pl.days.forEach(function(d){d.stops.forEach(function(s){s.done=!!old[s.name];});});
-        if(same){pl.recap=state.planner.recap;pl.albumUrl=state.planner.albumUrl;}
+        if(had){pl.recap=had.recap;pl.albumUrl=had.albumUrl;}
         got.extra.forEach(function(x){if(!placeNamed(x.name))state.places.unshift(Object.assign(P('c-'+Date.now()+Math.random().toString(36).slice(2,5),x.name,x.region,'',x.line||'Shared by a friend.',['Families'],['Enjoy the outdoors.'],'Custom spot'),{custom:true}));});
-        state.planner=pl;syncFood();
+        if(active){state.planner=pl;syncFood();}
+        else{
+          if(other)state.trips=state.trips.filter(function(x){return x!==other;});
+          stash();activate({planner:pl,ticks:other?other.ticks:[],apart:other?other.apart:''});
+        }
       });
       openTrip();
+    }
+    // ---- Several trips, one active. Everything on screen follows state.planner; the rest wait here. ----
+    var tickLists=function(){return state.checklist.concat([{items:state.hostChecklist}]);};
+    function stash(){
+      if(!trip().total)return;
+      var on={};tickLists().forEach(function(x){x.items.forEach(function(i){if(i.checked)on[i.id]=1;});});
+      state.trips.push({key:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),planner:cl(state.planner),ticks:Object.keys(on),apart:state.meetingPoint});
+    }
+    function activate(t){
+      state.planner=t.planner;state.meetingPoint=t.apart||'';syncFood();
+      tickLists().forEach(function(x){x.items.forEach(function(i){i.checked=t.ticks.indexOf(i.id)!==-1;});});
+      openSec=(state.checklist.find(function(x){return x.items.some(function(i){return !i.checked;});})||{}).id;
+      edit=null;stage=null;findDay=null;firstPlan=false;
+    }
+    var emptyTrip=function(){var p=defState().planner;p.startDate='';p.days=buildDays('',1,[]);return{planner:p,ticks:[],apart:''};};
+    // Soonest first, then no date, then ones that slipped by.
+    function otherTrips(){
+      return state.trips.map(function(t){
+        var d=describe(t.planner),s=t.planner.startDate,n=parseISO(s)?Math.round((parseISO(today())-parseISO(s))/86400000):null,len=t.planner.days.length;
+        return{key:t.key,title:d.title,dates:n===null?'No date yet':(n>=len?'Was ':'')+d.dates,now:n!==null&&n>=0&&n<len,rank:n===null?1e5:n>=len?1e6+n:-n};
+      }).sort(function(a,b){return a.rank-b.rank;});
+    }
+    function openOther(key){
+      var t=state.trips.find(function(x){return x.key===key;});if(!t)return;var name=describe(t.planner).title;
+      undoable('Now on '+name+'.',function(){state.trips=state.trips.filter(function(x){return x!==t;});stash();activate(cl(t));});
+      switchTab('planner');
+    }
+    function planAnother(){
+      var name=trip().title;
+      undoable(name+' is safe in your other trips.',function(){stash();activate(emptyTrip());});
+      switchTab('explore');
+    }
+    function renderOthers(){
+      var list=otherTrips(),el=$('other-trips'),t=trip();
+      el.classList.toggle('hidden',!!edit||(!list.length&&!t.total));
+      el.innerHTML=(list.length?'<h3>'+(t.total?'Your other trips':'Your trips')+'</h3>'+list.map(function(o){return '<div class="other-row"><span><strong>'+esc(o.title)+'</strong><small>'+esc(o.dates)+'</small></span><button type="button" class="btn btn-outline" data-open-trip="'+esc(o.key)+'" aria-label="Open '+esc(o.title)+'">Open</button><button type="button" class="mini-icon-btn" data-drop-trip="'+esc(o.key)+'" aria-label="Delete '+esc(o.title)+'">&times;</button></div>';}).join(''):'')+
+        (t.total?'<button type="button" class="btn btn-outline add-stop" data-new-trip="1">+ Plan another trip</button>':'');
+    }
+    // The home card may offer a trip, but never switches by itself.
+    function renderOffer(){
+      var t=trip(),list=otherTrips(),o=t.phase==='during'&&t.total?null:list.find(function(x){return x.now;})||(!t.total&&list[0])||null;
+      $('hero-offer').classList.toggle('hidden',!o);
+      $('hero-offer').innerHTML=o?'<span>'+(o.now?esc(o.title)+' is today.':'Already planned: '+esc(o.title)+', '+esc(o.dates)+'.')+'</span> <button type="button" class="link-btn" data-open-trip="'+esc(o.key)+'">Open it</button>':'';
     }
 
     function openTrip(){stage=null;edit=null;switchTab('planner');renderStage();}
@@ -1091,7 +1146,7 @@
     }
     function defState(){
       var s=nextSat(),pl=cl(DEFS);
-      return{packs:[{id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pl}],activePackId:DEF_PACK,places:pl,planner:{id:'',sent:0,set:{},title:'',meet:{time:'',place:''},albumUrl:'',recap:'',startDate:s,duration:1,foodPlan:'esky',days:buildDays(s,1,[]),budget:defBudget()},archivedTrips:[],checklistMode:'family',meetingPoint:'',welcomeDismissed:false,backupNudgeDismissed:false,checklist:cl(DEF_CHECK),hostChecklist:cl(DEF_HOST)};
+      return{packs:[{id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pl}],activePackId:DEF_PACK,places:pl,planner:{id:'',sent:0,set:{},title:'',meet:{time:'',place:''},albumUrl:'',recap:'',startDate:s,duration:1,foodPlan:'esky',days:buildDays(s,1,[]),budget:defBudget()},trips:[],archivedTrips:[],checklistMode:'family',meetingPoint:'',welcomeDismissed:false,backupNudgeDismissed:false,checklist:cl(DEF_CHECK),hostChecklist:cl(DEF_HOST)};
     }
 
     var state=defState(), importMode='separate', selR='ALL', selT='ALL', selS='all', fOpen=false, openDr={}, colDay={}, hostOpen=false, stampId=null, heroId=null, heroFar=999;
@@ -1114,12 +1169,13 @@
     var goodUrl=function(u){return /^https?:\/\//i.test(u||'')?String(u).trim():'';};
     function cleanDays(a){return objs(a).slice(0,7).map(function(d,i){return{id:'day-'+(i+1),date:parseISO(d.date)?d.date:'',label:String(d.label||'Day '+(i+1)),stops:objs(d.stops).filter(function(x){return x.name;}).map(function(x,j){return{id:String(x.id||'st-'+i+'-'+j),name:String(x.name),note:String(x.note||''),done:!!x.done};})};});}
     function cleanSecs(a){return objs(a).filter(function(x){return x.id;}).map(function(x){return Object.assign({},x,{id:String(x.id),items:objs(x.items).filter(function(i){return i.id;})});});}
+    function cleanPlan(pl,days){return {id:String(pl.id||'').slice(0,24),sent:+pl.sent||0,set:{},meet:{time:/^\d\d:\d\d$/.test((pl.meet||{}).time||'')?pl.meet.time:'',place:String((pl.meet||{}).place||'')},title:pl.title==='Weekend Escape'?'':String(pl.title||''),albumUrl:goodUrl(pl.albumUrl),recap:String(pl.recap||''),startDate:parseISO(pl.startDate)?pl.startDate:'',duration:days.length,foodPlan:FOODS[pl.foodPlan]?pl.foodPlan:'esky',days:days,budget:Object.assign(defBudget(),pl.budget)};}
     function hydrate(src){
       var b=defState(),pks=Array.isArray(src.packs)?src.packs.filter(function(x){return x&&x.id&&x.name&&Array.isArray(x.places);}).map(function(x){return{id:String(x.id),name:String(x.name),isDefault:x.id===DEF_PACK,places:x.places.map(normPlace).filter(Boolean)};}):[];
       if(!pks.some(function(x){return x.isDefault;}))pks.unshift({id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pks.length?[]:(Array.isArray(src.places)&&src.places.length?src.places.map(normPlace).filter(Boolean):cl(DEFS))});
       pks.forEach(function(pk){if(pk.isDefault){if(!pk.places.length)pk.places=cl(DEFS);pk.places=pk.places.map(function(p){var d=!p.custom&&DEFS.find(function(x){return x.id===p.id;});return d?Object.assign(cl(d),{done:p.done,visitedDate:p.visitedDate,note:p.note}):p;});var have={};pk.places.forEach(function(p){have[p.id]=1;});DEFS.forEach(function(d){if(!have[d.id])pk.places.push(cl(d));});pk.places.sort(function(a,b){var o=function(x){return x.custom?-1:DEFS.findIndex(function(d){return d.id===x.id;});};return o(a)-o(b);});}});
       var pl=src.planner||{},days=cleanDays(pl.days);if(!days.length){pl=b.planner;days=b.planner.days;}var secs=cleanSecs(src.checklist),hosts=objs(src.hostChecklist).filter(function(x){return x.id&&x.title;});
-      state={packs:pks,activePackId:pks.some(function(x){return x.id===src.activePackId;})?src.activePackId:pks[0].id,places:[],planner:{id:String(pl.id||'').slice(0,24),sent:+pl.sent||0,set:{},meet:{time:/^\d\d:\d\d$/.test((pl.meet||{}).time||'')?pl.meet.time:'',place:String((pl.meet||{}).place||'')},title:pl.title==='Weekend Escape'?'':String(pl.title||''),albumUrl:goodUrl(pl.albumUrl),recap:String(pl.recap||''),startDate:parseISO(pl.startDate)?pl.startDate:'',duration:days.length,foodPlan:FOODS[pl.foodPlan]?pl.foodPlan:'esky',days:days,budget:Object.assign(defBudget(),pl.budget)},archivedTrips:objs(src.archivedTrips).map(function(t){return Object.assign({},t,{title:String(t.title||'Saved trip'),startDate:parseISO(t.startDate)?t.startDate:'',albumUrl:goodUrl(t.albumUrl),recap:String(t.recap||''),days:cleanDays(t.days)});}),checklistMode:src.checklistMode==='individual'?'individual':'family',meetingPoint:String(src.meetingPoint||''),welcomeDismissed:!!src.welcomeDismissed,backupNudgeDismissed:!!src.backupNudgeDismissed,checklist:secs.length?secs:cl(DEF_CHECK),hostChecklist:hosts.length?hosts:cl(DEF_HOST)};
+      state={packs:pks,activePackId:pks.some(function(x){return x.id===src.activePackId;})?src.activePackId:pks[0].id,places:[],planner:cleanPlan(pl,days),trips:objs(src.trips).map(function(t,n){var p=t.planner&&typeof t.planner==='object'?t.planner:{},q=cleanPlan(p,cleanDays(p.days)),z=p.set||{};q.set={who:!!z.who,food:!!z.food,cost:!!z.cost};return{key:String(t.key||'t'+n),planner:q,ticks:Array.isArray(t.ticks)?t.ticks.map(String):[],apart:String(t.apart||'')};}).filter(function(t){return t.planner.days.some(function(d){return d.stops.length;});}),archivedTrips:objs(src.archivedTrips).map(function(t){return Object.assign({},t,{title:String(t.title||'Saved trip'),startDate:parseISO(t.startDate)?t.startDate:'',albumUrl:goodUrl(t.albumUrl),recap:String(t.recap||''),days:cleanDays(t.days)});}),checklistMode:src.checklistMode==='individual'?'individual':'family',meetingPoint:String(src.meetingPoint||''),welcomeDismissed:!!src.welcomeDismissed,backupNudgeDismissed:!!src.backupNudgeDismissed,checklist:secs.length?secs:cl(DEF_CHECK),hostChecklist:hosts.length?hosts:cl(DEF_HOST)};
       state.places=getPack().places; syncFood();
       // Which optional answers has the family really given? Older saves had made-up defaults.
       var P=state.planner,ob=pl.budget&&typeof pl.budget==='object'?pl.budget:{},ps=pl.set;
@@ -1130,7 +1186,7 @@
         if(!cost)P.budget.fuel=0;if(!P.set.food)P.budget.food=0;
         if(!P.days.some(function(d){return d.stops.length;})){P.days=buildDays(P.startDate,1,[]);P.duration=1;days=P.days;}
       }
-      var tr=trip();if(tr.phase==='after'&&!tr.total){state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,days.length,days);}
+      var tr=trip();if(tr.phase==='after'&&!tr.total){state.planner.startDate=state.trips.length?'':nextSat();state.planner.days=buildDays(state.planner.startDate,days.length,days);}
     }
     var snap=function(){return JSON.stringify(Object.assign({},state,{places:undefined,packs:state.packs.map(function(pk){return pk.isDefault?Object.assign({},pk,{places:pk.places.filter(function(p){return p.custom||p.done||p.note||p.visitedDate;}).map(function(p){return p.custom?p:{id:p.id,name:p.name,done:p.done,visitedDate:p.visitedDate,note:p.note};})}):pk;})}));};
     function save(){try{getPack().places=state.places;localStorage.setItem(KEY,snap());return true;}catch(e){toast('Storage full — export a JSON backup.','error');return false;}}
@@ -1174,7 +1230,7 @@
       $('hero-q').textContent=q;$('sign-name').textContent=name;$('sign-region').textContent=left;$('sign-time').textContent=right;
       $('hero-desc').textContent=desc;$('hero-desc').classList.toggle('hidden',!desc);
       $('hero-line').innerHTML=line;$('hero-line').classList.toggle('hidden',!line);
-      $('hero-actions').innerHTML=acts;
+      $('hero-actions').innerHTML=acts;renderOffer();
       $('btn-surprise').classList.toggle('hidden',!t.total);
     }
 
@@ -1290,7 +1346,8 @@
     var fromCity=function(p){var m=driveMins(p.driveTime);if(m===null)return p.driveTime;var h=Math.floor(m/60),t=[h?h+' hr':'',m%60?m%60+' min':''].filter(Boolean).join(' ');return !p.custom&&REGIONS.indexOf(p.region)!==-1?'about '+t+' from city':t;};
     function setPlan(p,i){
       var was=planDay(p.name);if(was===i)return;
-      undoable(i<0?p.name+' taken out of the plan.':p.name+(was<0?' added to day ':' moved to day ')+(i+1)+'.',function(){
+      var tn=trip(),many=state.trips.length&&was<0;
+      undoable(i<0?p.name+' taken out of the plan.':many?p.name+' added to '+(tn.total?tn.title:'your new trip')+'.':p.name+(was<0?' added to day ':' moved to day ')+(i+1)+'.',function(){
         var keep=null;state.planner.days.forEach(function(d){d.stops=d.stops.filter(function(s){if(s.name!==p.name)return true;keep=keep||s;return false;});});
         if(i>=0)state.planner.days[i].stops.push(keep||{id:'st-'+Date.now()+Math.random().toString(36).slice(2,6),name:p.name,note:'',done:false});
       });
@@ -1320,7 +1377,7 @@
       if(withLink&&hosted&&trip().total)out.push('','Open this plan in Roam:',tripLink());
       return out.join('\n');
     }
-    function exportJson(){getPack().places=state.places;var blob=new Blob([JSON.stringify({packs:state.packs,activePackId:state.activePackId,planner:state.planner,archivedTrips:state.archivedTrips,checklistMode:state.checklistMode,meetingPoint:state.meetingPoint,checklist:state.checklist,hostChecklist:state.hostChecklist},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roam-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},10000);toast('Backup exported.','success');}
+    function exportJson(){getPack().places=state.places;var blob=new Blob([JSON.stringify({packs:state.packs,activePackId:state.activePackId,planner:state.planner,trips:state.trips,archivedTrips:state.archivedTrips,checklistMode:state.checklistMode,meetingPoint:state.meetingPoint,checklist:state.checklist,hostChecklist:state.hostChecklist},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roam-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},10000);toast('Backup exported.','success');}
     function importJson(txt,src){
       try{
         var p=JSON.parse(txt);
@@ -1332,7 +1389,7 @@
         $('json-card').classList.add('hidden');
       }catch(e){toast('Invalid JSON file or link.','error');}
     }
-    function archiveTrip(){if(!state.planner.days.some(function(d){return d.stops.length;})){toast('Add a stop first.','error');return;}undoable('Trip saved to Past trips.',function(){state.archivedTrips.unshift({id:'tr-'+Date.now(),title:trip().title,albumUrl:state.planner.albumUrl||'',recap:state.planner.recap||'',startDate:state.planner.startDate,days:cl(state.planner.days),foodPlan:state.planner.foodPlan,budget:cl(state.planner.budget)});state.planner.recap='';state.planner.albumUrl='';state.planner.title='';state.planner.id='';state.planner.sent=0;state.planner.set={};state.planner.meet={time:'',place:''};state.planner.budget=defBudget();state.planner.foodPlan='esky';state.planner.duration=1;syncFood();edit=null;stage='after';state.checklist.concat([{items:state.hostChecklist}]).forEach(function(x){x.items.forEach(function(i){i.checked=false;});});openSec=state.checklist[0].id;state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,state.planner.duration,[]);});}
+    function archiveTrip(){if(!state.planner.days.some(function(d){return d.stops.length;})){toast('Add a stop first.','error');return;}undoable('Trip saved to Past trips.',function(){state.archivedTrips.unshift({id:'tr-'+Date.now(),title:trip().title,albumUrl:state.planner.albumUrl||'',recap:state.planner.recap||'',startDate:state.planner.startDate,days:cl(state.planner.days),foodPlan:state.planner.foodPlan,budget:cl(state.planner.budget)});state.planner.recap='';state.planner.albumUrl='';state.planner.title='';state.planner.id='';state.planner.sent=0;state.planner.set={};state.planner.meet={time:'',place:''};state.planner.budget=defBudget();state.planner.foodPlan='esky';state.planner.duration=1;syncFood();edit=null;stage='after';state.checklist.concat([{items:state.hostChecklist}]).forEach(function(x){x.items.forEach(function(i){i.checked=false;});});openSec=state.checklist[0].id;state.planner.startDate=state.trips.length?'':nextSat();state.planner.days=buildDays(state.planner.startDate,state.planner.duration,[]);state.meetingPoint='';});}
 
     document.addEventListener('DOMContentLoaded',function(){
       load();
@@ -1428,6 +1485,12 @@
       $('btn-open-link').onclick=function(){var t=$('link-input').value;if(openInvite(t))$('link-input').value='';};
       window.addEventListener('hashchange',function(){if(/^#trip=/.test(location.hash))openInvite(location.hash);});
       if(/^#trip=/.test(location.hash))openInvite(location.hash);
+      document.addEventListener('click',function(e){
+        var o=e.target.closest('[data-open-trip]'),x=e.target.closest('[data-drop-trip]');
+        if(o)openOther(o.dataset.openTrip);
+        else if(x){var t=state.trips.find(function(y){return y.key===x.dataset.dropTrip;});if(t)undoable(describe(t.planner).title+' deleted.',function(){state.trips=state.trips.filter(function(y){return y!==t;});});}
+        else if(e.target.closest('[data-new-trip]'))planAnother();
+      });
       $('btn-past').onclick=function(){stage='after';renderStage();window.scrollTo(0,0);};
       document.addEventListener('visibilitychange',function(){if(!document.hidden)updateCounts();});
     });

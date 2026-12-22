@@ -5,13 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Roam — Less screen. More world.</title>
   <meta name="theme-color" content="#0B5D3B" />
-  <meta name="description" content="Family day trips around Sydney. Pick a place, pack the car, keep the memories." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Roam" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-180.png" />
   <style>
     :root {
       --bg:#FAF6F0; --bg-alt:#EDF5F0; --surface:#FFFFFF; --border:#DAE6DF; --border-strong:#B9CCC2;
@@ -343,6 +336,7 @@
     #results-meta:empty { display:none; } .explore-toolbar:has(#btn-surprise.hidden):has(#results-meta:empty) { display:none; }
     .check-open { margin:14px 0 0; padding:10px 12px; border-radius:10px; background:var(--bg-alt); font-weight:600; }
     .nudge-end { display:flex; align-items:center; gap:4px; flex:none; } .banner-close { min-width:40px; min-height:40px; }
+    .stop-note-input { min-height:44px; font-size:16px; border-style:solid; padding:6px 10px; }
     .browse-title { margin:4px 0 10px; font-size:1.15rem; }
     .trip-bar .container { flex-wrap:nowrap; padding-top:7px; padding-bottom:7px; min-height:56px; }
     .trip-bar strong { font-size:.98rem; min-width:0; } .trip-bar .btn { flex:none; }
@@ -1036,7 +1030,7 @@
       var opts='<option value="">+ Add Stop...</option>'+state.places.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>';}).join('');
       $('days-container').innerHTML=state.planner.days.map(function(d,i){
         var col=!!colDay[d.id],ds=state.planner.startDate?shortDate(addDays(state.planner.startDate,i)):'';
-        return '<div class="boarding-card'+(col?' collapsed':'')+'" data-day-id="'+esc(d.id)+'"><button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="'+!col+'"><span style="display:flex;align-items:center;gap:8px;"><span class="stub-pill">Day '+(i+1)+'</span><span>'+(ds?esc(ds):'Any day')+'</span></span><span style="display:flex;align-items:center;gap:6px;"><span class="pill">'+d.stops.length+'</span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></span></button><div class="boarding-main">'+(d.stops.length?d.stops.map(function(s,si){return'<div class="stop-item" data-day-id="'+esc(d.id)+'" data-stop-id="'+esc(s.id)+'"><div class="stop-index">'+(si+1)+'</div><div class="stop-info"><strong>'+esc(s.name)+'</strong><input type="text" class="stop-note-input" data-paction="stop-note" placeholder="Note..." value="'+esc(s.note||'')+'"/></div><div style="display:flex;flex-direction:column;"><button type="button" class="mini-icon-btn" data-paction="up" aria-label="Move up">&uarr;</button><button type="button" class="mini-icon-btn" data-paction="down" aria-label="Move down">&darr;</button><button type="button" class="mini-icon-btn" data-paction="rm" aria-label="Remove stop">&times;</button></div></div>';}).join(''):'<div class="day-empty">No stops yet.</div>')+'<select class="select" aria-label="Add a stop" data-paction="pick">'+opts+'</select></div></div>';
+        return '<div class="boarding-card'+(col?' collapsed':'')+'" data-day-id="'+esc(d.id)+'"><button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="'+!col+'"><span style="display:flex;align-items:center;gap:8px;"><span class="stub-pill">Day '+(i+1)+'</span><span>'+(ds?esc(ds):'Any day')+'</span></span><span style="display:flex;align-items:center;gap:6px;"><span class="pill">'+d.stops.length+'</span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></span></button><div class="boarding-main">'+(d.stops.length?d.stops.map(function(s,si){return'<div class="stop-item" data-day-id="'+esc(d.id)+'" data-stop-id="'+esc(s.id)+'"><div class="stop-index">'+(si+1)+'</div><div class="stop-info"><strong>'+esc(s.name)+'</strong><input type="text" class="stop-note-input" data-paction="stop-note" aria-label="Note for this stop" placeholder="Add a note" value="'+esc(s.note||'')+'"/></div><div style="display:flex;flex-direction:column;"><button type="button" class="mini-icon-btn" data-paction="up" aria-label="Move up">&uarr;</button><button type="button" class="mini-icon-btn" data-paction="down" aria-label="Move down">&darr;</button><button type="button" class="mini-icon-btn" data-paction="rm" aria-label="Remove stop">&times;</button></div></div>';}).join(''):'<div class="day-empty">No stops yet.</div>')+'<select class="select" aria-label="Add a stop" data-paction="pick">'+opts+'</select></div></div>';
       }).join('');
       $('past-trips-count').textContent=state.archivedTrips.length;
       $('past-trips-list').innerHTML=state.archivedTrips.length?state.archivedTrips.map(function(t){var bc=calcBudget(t.budget);return'<div class="past-trip-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>'+esc(t.title)+'</strong> <span class="pill">'+(t.startDate?esc(shortDate(t.startDate)):'Flexible')+'</span> <span class="pill">'+money(bc.total)+'</span></div>'+(t.albumUrl?'<a class="btn btn-ocean btn-xs" target="_blank" rel="noopener noreferrer" href="'+esc(t.albumUrl)+'">Album</a>':'')+'</div>'+(t.recap?'<div style="margin-top:6px;">'+esc(t.recap)+'</div>':'')+'<div style="font-size:.86rem;color:var(--text-muted);margin-top:4px;">'+esc(t.days.reduce(function(a,d){return a.concat(d.stops.map(function(x){return x.name;}));},[]).join(', '))+'</div>'+'</div>';}).join(''):'<div class="day-empty">Your saved trips will live here.</div>';
@@ -1170,7 +1164,7 @@
       $('btn-clear-plan').onclick=function(){undoable('Plan cleared.',function(){state.planner.days.forEach(function(d){d.stops=[];});});};
       $('days-container').onchange=function(e){if(e.target.dataset.paction==='pick'&&e.target.value){var d=state.planner.days.find(function(x){return x.id===e.target.closest('.boarding-card').dataset.dayId;}),p=findPlace(e.target.value);if(d)addStop(d.id,p);}};
       $('days-container').oninput=function(e){if(e.target.dataset.paction==='stop-note'){var s=e.target.closest('.stop-item'),d=state.planner.days.find(function(x){return x.id===s.dataset.dayId;}),st=d&&d.stops.find(function(x){return x.id===s.dataset.stopId;});if(st){st.note=e.target.value;save();}}};
-      $('days-container').onclick=function(e){var b=e.target.closest('[data-paction]');if(!b)return;var a=b.dataset.paction;if(a==='collapse-day'){var id=b.closest('.boarding-card').dataset.dayId;colDay[id]=!colDay[id];renderPlanner();return;}var s=b.closest('.stop-item'),d=s&&state.planner.days.find(function(x){return x.id===s.dataset.dayId;}),i=d&&d.stops.findIndex(function(x){return x.id===s.dataset.stopId;});if(i===-1||i==null)return;if(a==='rm')d.stops.splice(i,1);else if(a==='up'&&i>0){var t=d.stops[i-1];d.stops[i-1]=d.stops[i];d.stops[i]=t;}else if(a==='down'&&i<d.stops.length-1){var t2=d.stops[i+1];d.stops[i+1]=d.stops[i];d.stops[i]=t2;}save();renderPlanner();updateCounts();};
+      $('days-container').onclick=function(e){var b=e.target.closest('[data-paction]');if(!b)return;var a=b.dataset.paction;if(a==='collapse-day'){var id=b.closest('.boarding-card').dataset.dayId;colDay[id]=!colDay[id];renderPlanner();return;}if(['rm','up','down'].indexOf(a)===-1)return;var s=b.closest('.stop-item'),d=s&&state.planner.days.find(function(x){return x.id===s.dataset.dayId;}),i=d&&d.stops.findIndex(function(x){return x.id===s.dataset.stopId;});if(i===-1||i==null)return;if(a==='rm')d.stops.splice(i,1);else if(a==='up'&&i>0){var t=d.stops[i-1];d.stops[i-1]=d.stops[i];d.stops[i]=t;}else if(a==='down'&&i<d.stops.length-1){var t2=d.stops[i+1];d.stops[i+1]=d.stops[i];d.stops[i]=t2;}save();renderPlanner();updateCounts();};
       $('meeting-point-input').oninput=function(e){state.meetingPoint=e.target.value;save();};
       $('btn-copy-emergency').onclick=function(){copyTxt('EMERGENCY (Australia): Call 000\nMeeting point: '+(state.meetingPoint||'Not set'),'Emergency card copied!');};
       document.querySelectorAll('.mode-btn').forEach(function(b){b.onclick=function(){state.checklistMode=b.dataset.mode;save();renderChecklist();updateCounts();};});
@@ -1189,10 +1183,6 @@
       document.addEventListener('visibilitychange',function(){if(!document.hidden)updateCounts();});
     });
   })();
-  </script>
-  <script>
-    // Saves the app on the phone so it opens with no signal.
-    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(function () {});
   </script>
 </body>
 </html>

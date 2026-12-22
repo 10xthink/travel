@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Roam — Less screen. More world.</title>
   <meta name="theme-color" content="#0B5D3B" />
+  <meta name="description" content="Family day trips around Sydney. Pick a place, pack the car, keep the memories." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Roam" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
   <style>
     :root {
       --bg:#FAF6F0; --bg-alt:#EDF5F0; --surface:#FFFFFF; --border:#DAE6DF; --border-strong:#B9CCC2;
@@ -1183,6 +1190,10 @@
       document.addEventListener('visibilitychange',function(){if(!document.hidden)updateCounts();});
     });
   })();
+  </script>
+  <script>
+    // Saves the app on the phone so it opens with no signal.
+    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(function () {});
   </script>
 </body>
 </html>

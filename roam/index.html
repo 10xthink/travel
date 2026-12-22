@@ -5,13 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Roam — Less screen. More world.</title>
   <meta name="theme-color" content="#0B5D3B" />
-  <meta name="description" content="Family day trips around Sydney. Pick a place, pack the car, keep the memories." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Roam" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-180.png" />
   <style>
     :root {
       --bg:#FAF6F0; --bg-alt:#EDF5F0; --surface:#FFFFFF; --border:#DAE6DF; --border-strong:#B9CCC2;
@@ -348,6 +341,16 @@
     .trip-bar .container { flex-wrap:nowrap; padding-top:7px; padding-bottom:7px; min-height:56px; }
     .trip-bar strong { font-size:.98rem; min-width:0; } .trip-bar .btn { flex:none; }
     .add-own { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; padding:22px 0 12px; color:var(--text-muted); font-size:1rem; }
+
+    /* The plan: one page, tap a line to change it */
+    .plan-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } .plan-head h2 { margin:0; } .plan-head p { margin:4px 0 0; font-size:1.06rem; color:var(--text-muted); }
+    .link-btn { border:0; background:none; color:var(--ocean); font-weight:700; text-decoration:underline; min-height:44px; padding:0 4px; flex:none; }
+    .plan-rows { margin:16px 0 4px; border-top:1px solid var(--border); }
+    .plan-rows:empty { display:none; }
+    .plan-row { width:100%; display:flex; align-items:center; gap:12px; border:0; border-bottom:1px solid var(--border); background:none; text-align:left; min-height:56px; padding:8px 0; font-size:1rem; }
+    .plan-row b { flex:none; width:108px; } .plan-row span { flex:1; min-width:0; overflow-wrap:anywhere; } .plan-row .todo { color:var(--ocean); font-weight:700; }
+    .plan-row svg { flex:none; color:var(--text-soft); transform:rotate(-90deg); }
+    .plan-foot { display:flex; justify-content:space-between; margin-top:10px; }
   </style>
 </head>
 <body>
@@ -454,10 +457,21 @@
       </div>
 
       <div id="stage-before" class="panel guide">
-        <div class="guide-top"><span id="step-count"></span><span id="budget-header-badge" class="pill"></span></div>
-        <div class="progress-track" style="margin:0 0 18px;"><div id="step-bar" class="progress-fill"></div></div>
+        <div class="step" data-step="plan">
+          <div class="plan-head"><div><h2 id="plan-title"></h2><p id="plan-when"></p></div><button id="btn-rename" type="button" class="link-btn" data-edit="name">Rename</button></div>
+          <div id="plan-rows" class="plan-rows"></div>
+          <button id="btn-share" type="button" class="btn btn-primary wide" aria-expanded="false">Share with friends</button>
+          <div id="share-more" class="toolbar-actions hidden" style="margin-top:10px;">
+            <a id="btn-share-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">WhatsApp</a>
+            <button id="btn-copy-plan" type="button" class="btn btn-outline">Copy as text</button>
+            <button id="btn-share-any" type="button" class="btn btn-outline">More</button>
+          </div>
+          <button id="btn-pick-first" type="button" class="btn btn-primary wide" data-goto="explore">Pick a place</button>
+          <p id="check-open" class="check-open">Check it’s open before you go: look on Google Maps, or NPWS for national parks.</p>
+          <div class="plan-foot"><button id="btn-past" type="button" class="link-btn"></button><button id="btn-clear-plan" type="button" class="link-btn">Clear plan</button></div>
+        </div>
 
-        <div class="step" data-step="0">
+        <div class="step" data-step="when">
           <h2>When are you going?</h2>
           <div class="choices">
             <button id="btn-next-sat" type="button" class="choice">Next Saturday</button>
@@ -469,20 +483,23 @@
           <p id="trip-dates" class="check-open"></p>
         </div>
 
-        <div class="step" data-step="1">
+        <div class="step" data-step="stops">
           <h2>Where do you want to stop?</h2>
           <p class="hint">Two or three stops a day is plenty.</p>
           <div id="days-container" class="days-list"></div>
           <button type="button" class="btn btn-outline" data-goto="explore" style="margin-top:12px;">Browse places in Explore</button>
         </div>
 
-        <div class="step" data-step="2">
+        <div class="step" data-step="who">
           <h2>Who’s coming?</h2>
           <div class="people">
             <div class="field"><label for="b-adults">Adults</label><div class="stepper"><button type="button" data-bump="b-adults" data-by="-1" aria-label="Fewer adults">&minus;</button><input id="b-adults" type="number" min="1" inputmode="numeric" /><button type="button" data-bump="b-adults" data-by="1" aria-label="More adults">+</button></div></div>
             <div class="field"><label for="b-kids">Kids</label><div class="stepper"><button type="button" data-bump="b-kids" data-by="-1" aria-label="Fewer kids">&minus;</button><input id="b-kids" type="number" min="0" inputmode="numeric" /><button type="button" data-bump="b-kids" data-by="1" aria-label="More kids">+</button></div></div>
           </div>
-          <h3>What will you eat?</h3>
+        </div>
+
+        <div class="step" data-step="food">
+          <h2>What will you eat?</h2>
           <div class="choices">
             <button type="button" class="choice food-btn" data-food="esky">Esky picnic<span>About $12 each</span></button>
             <button type="button" class="choice food-btn" data-food="bbq">Public BBQ<span>About $15 each</span></button>
@@ -491,7 +508,7 @@
           <p class="hint">Your packing list updates to match.</p>
         </div>
 
-        <div class="step" data-step="3">
+        <div class="step" data-step="cost">
           <h2>What will it cost?</h2>
           <h3>Park or parking</h3>
           <div class="choices">
@@ -511,7 +528,8 @@
             <button type="button" class="choice preset-btn" data-preset="tolls" data-val="0">Avoid tolls</button>
             <button type="button" class="choice preset-btn" data-preset="tolls" data-val="15">Motorway, $15</button>
           </div>
-          <div class="budget-totals"><span id="b-total-text"></span><span id="b-per-text"></span></div>
+          <p id="cost-food" class="hint" style="margin:16px 0 0;"></p>
+          <div class="budget-totals" style="margin-top:8px;"><span id="b-total-text"></span><span id="b-per-text"></span></div>
           <details><summary>Enter exact amounts</summary>
             <div class="exact">
               <div class="field"><label for="b-fuel">Fuel ($)</label><input id="b-fuel" class="input" type="number" min="0" inputmode="decimal" /></div>
@@ -523,21 +541,19 @@
           </details>
         </div>
 
-        <div class="step" data-step="4">
-          <h2>You’re ready to roam</h2>
-          <div class="field"><label for="trip-title-input">Give the trip a name</label><input id="trip-title-input" class="input" type="text" placeholder="e.g. Weekend Escape" /></div>
-          <div id="ready-summary" class="ready"></div>
-          <p class="check-open">Check it’s open before you go: look on Google Maps, or NPWS for national parks.</p>
-          <button type="button" class="btn btn-primary wide" data-goto="checklist">Pack the car</button>
-          <div class="toolbar-actions" style="margin-top:10px;">
-            <a id="btn-share-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp</a>
-            <button id="btn-copy-plan" type="button" class="btn btn-outline btn-sm">Copy as text</button>
-            <button id="btn-clear-plan" type="button" class="btn btn-soft-danger btn-sm">Clear stops</button>
-          </div>
-          <details><summary>Before you leave</summary><ul class="tips"><li>Leave before 8:30 am to beat the queues.</li><li>Check when the park gates close.</li><li>Fill water bottles before you enter a park.</li><li>Download maps while you’re on Wi-Fi.</li></ul></details>
+        <div class="step" data-step="meet">
+          <h2>When and where do you meet?</h2>
+          <div class="field"><label for="meet-time">Time</label><input id="meet-time" class="input" type="time" /></div>
+          <div class="field" style="margin-top:14px;"><label for="meet-place">Place</label><input id="meet-place" class="input" type="text" /></div>
+          <p class="hint" style="margin-top:12px;">Leave the place blank to meet at your first stop. If someone is coming later, add it to the note under the stop where they’ll join.</p>
         </div>
 
-        <div class="guide-nav"><button id="step-back" type="button" class="btn btn-outline">Back</button><button id="step-next" type="button" class="btn btn-primary">Next</button></div>
+        <div class="step" data-step="name">
+          <h2>What’s it called?</h2>
+          <div class="field"><label for="trip-title-input">Trip name</label><input id="trip-title-input" class="input" type="text" placeholder="e.g. Weekend escape" /></div>
+        </div>
+
+        <button id="step-done" type="button" class="btn btn-primary wide">Done</button>
       </div>
 
       <div id="stage-during" class="panel guide hidden"><div id="during-body"></div></div>
@@ -566,7 +582,7 @@
           </div>
           <button id="btn-copy-emergency" type="button" class="btn btn-outline btn-sm">Copy Card</button>
         </div>
-        <input id="meeting-point-input" class="input" type="text" placeholder="Meeting point (e.g. Surf club flagpole)" style="background:#fff;border-color:#FCA5A5;" />
+        <input id="meeting-point-input" class="input" type="text" aria-label="If we get separated, meet at" placeholder="If we get separated, meet at (e.g. Surf club flagpole)" style="background:#fff;border-color:#FCA5A5;" />
       </div>
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -780,13 +796,13 @@
     DEFS.forEach(function(p){if(TIPS[p.id])p.ideas=TIPS[p.id];if(p.id==='p44')p.careful=true;});
 
     // ---- Trip companion ----
-    var STEPS=5, stage=null, panel='', panelId=null, gameOrder=[], openSec;
+    var edit=null, firstPlan=false, stage=null, panel='', panelId=null, gameOrder=[], openSec;
     var placeNamed=function(n){return state.places.find(function(p){return p.name===n;})||allPlaces().find(function(p){return p.name===n;});};
     function stopDone(s){var p=placeNamed(s.name),d=state.planner.startDate;return !!(s.done||(p&&p.done&&d&&p.visitedDate&&p.visitedDate>=d));}
     function trip(){
-      var pl=state.planner,all=[],t={title:pl.title||'Your trip',days:pl.days.length};
+      var pl=state.planner,all=[],t={days:pl.days.length};
       pl.days.forEach(function(d,i){d.stops.forEach(function(s){all.push({s:s,day:i,done:stopDone(s)});});});
-      t.all=all;t.total=all.length;t.done=all.filter(function(x){return x.done;}).length;
+      t.all=all;t.total=all.length;t.title=pl.title||(all.length?all[0].s.name+(all.length>1?' and more':''):'Your trip');t.done=all.filter(function(x){return x.done;}).length;
       t.n=parseISO(pl.startDate)?Math.round((parseISO(today())-parseISO(pl.startDate))/86400000):null;
       t.phase=t.n===null||t.n<0?'before':t.n<t.days?'during':'after';
       var todo=all.filter(function(x){return !x.done;});
@@ -807,29 +823,42 @@
       $('tc-planner').textContent=t.total;
       el.classList.toggle('hidden',tab==='explore');
       var plan=function(label){return tab==='planner'?'':'<button type="button" class="btn btn-surprise btn-sm" data-t="plan">'+label+'</button>';};
-      if(!t.total){h=tripAsk(t);b='<button type="button" class="btn btn-surprise btn-sm" data-goto-home="1">Pick a place</button>';}
+      if(!t.total){h=tripAsk(t);b=tab==='planner'?'':'<button type="button" class="btn btn-surprise btn-sm" data-goto-home="1">Pick a place</button>';}
       else if(t.phase==='before'){h=t.n===null?t.title:t.title+': '+(t.n===-1?'1 day':-t.n+' days')+' to go';b=plan('Open plan');}
       else if(t.phase==='during'){h=t.next?'Next: '+t.next.s.name:'All stamped for today';b=t.next?'<button type="button" class="btn btn-surprise btn-sm" data-here="'+esc(t.next.s.id)+'">We’re here</button>':plan('Open trip');}
       else{h='Trip complete! '+t.title;b=plan('Save the memory');}
       el.innerHTML='<div class="container"><strong>'+esc(h)+'</strong>'+b+'</div>';
     }
     function renderStage(){
-      var t=trip(),cur=stage||t.phase,b=calcBudget(state.planner.budget),step=state.planner.step;
+      var t=trip(),pl=state.planner,cur=stage||t.phase,b=calcBudget(pl.budget),on=pl.set,view=edit||'plan';
+      document.querySelector('.rail').classList.toggle('hidden',cur==='before'&&t.phase==='before');
       document.querySelectorAll('[data-stage]').forEach(function(x){var a=x.dataset.stage===cur;x.classList.toggle('active',a);x.setAttribute('aria-pressed',String(a));});
       ['before','during','after'].forEach(function(k){$('stage-'+k).classList.toggle('hidden',k!==cur);});
-      document.querySelectorAll('.step').forEach(function(x){x.classList.toggle('on',+x.dataset.step===step);});
+      document.querySelectorAll('.step').forEach(function(x){x.classList.toggle('on',x.dataset.step===view);});
       $('trip-dates').textContent=tripDates()||'No date yet. You can add one any time.';
-      $('step-count').textContent='Question '+(step+1)+' of '+STEPS;
-      if(step===STEPS-1)$('step-count').textContent='All set';
-      $('step-bar').style.width=Math.round((step+1)/STEPS*100)+'%';
-      $('step-back').style.visibility=step?'visible':'hidden';
-      $('step-next').textContent=step===STEPS-1?'Done':step===STEPS-2?'Finish':'Next';
-      var v=visCheck(),pk=v.filter(function(x){return x.checked;}).length;
-      $('ready-summary').innerHTML='<p><strong>'+(esc(tripDates())||'Any day')+'</strong>, '+t.days+(t.days===1?' day':' days')+', '+stopsWord(t.total)+'</p><p>'+money(b.total)+' total, '+money(b.per)+' per '+b.unit+'</p><p>'+pk+' of '+v.length+' things packed</p>';
+      $('step-done').classList.toggle('hidden',view==='plan');$('step-done').textContent=firstPlan?'See my plan':'Done';
+      var v=visCheck(),pk=v.filter(function(x){return x.checked;}).length,names=t.all.map(function(x){return x.s.name;});
+      $('plan-title').textContent=t.total?t.title:'Plan a day out';
+      $('plan-when').textContent=t.total?(t.n===null?'No date yet':tripDates()+(t.n<0?', '+(t.n===-1?'1 day':-t.n+' days')+' to go':'')):'Choose somewhere to go. The rest can wait.';
+      var row=function(k,label,val){return '<button type="button" class="plan-row" data-edit="'+k+'"><b>'+label+'</b><span'+(val?'':' class="todo"')+'>'+esc(val||'Add')+'</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>';};
+      $('plan-rows').innerHTML=!t.total?'':
+        row('when','When',tripDates())+
+        row('stops',t.total===1?'1 stop':t.total+' stops',names.slice(0,2).join(', ')+(names.length>2?', and '+(names.length-2)+' more':''))+
+        row('meet','Meet',meetText())+
+        row('who','Who',on.who?b.adults+(b.adults===1?' adult':' adults')+(b.kids?', '+b.kids+(b.kids===1?' kid':' kids'):''):'')+
+        row('food','Food',on.food?FOODS[pl.foodPlan].label:'')+
+        row('cost','Cost',on.cost?money(b.total)+', or '+money(b.per)+' per '+b.unit:'')+
+        row('pack','Packing',pk+' of '+v.length+' packed');
+      ['btn-rename','btn-share','check-open','btn-clear-plan'].forEach(function(k){$(k).classList.toggle('hidden',!t.total);});
+      $('btn-pick-first').classList.toggle('hidden',!!t.total);
+      if(!t.total)$('share-more').classList.add('hidden');
+      $('btn-share-any').classList.toggle('hidden',!navigator.share);
+      $('btn-past').textContent=state.archivedTrips.length?'Past trips ('+state.archivedTrips.length+')':'';
+      $('cost-food').textContent=on.food&&b.food?'Includes '+money(b.food)+' for food.':'';
       var line=function(x,here){return '<div class="stop-line">'+(x.done?'<span class="tick" aria-label="Stamped">&#10003;</span>':'')+'<div><strong>'+esc(x.s.name)+'</strong><small>'+esc(x.s.note||'')+'</small></div>'+(here&&!x.done?dirBtn(x.s.name,'btn-outline')+'<button type="button" class="btn btn-primary btn-sm" data-here="'+esc(x.s.id)+'">We’re here</button>':'')+'</div>';};
       var byDay=state.planner.days.map(function(d,i){var a=t.all.filter(function(x){return x.day===i;});return a.length?'<h3>Day '+(i+1)+(d.date?', '+esc(dayDate(d.date)):'')+'</h3>'+a.map(function(x){return line(x,true);}).join(''):'';}).join('');
-      $('during-body').innerHTML='<h2>'+(t.phase==='during'?(t.next?'Next: '+esc(t.next.s.name):t.total?'That’s every stop for today':'A free day'):t.phase==='before'?(t.n===null?'Your trip, once you set off':(t.n===-1?'1 day':-t.n+' days')+' to go'):'Your stops')+'</h2>'+(byDay||'<p class="hint">Add a stop and it will show here on the day.</p>')+'<button type="button" class="btn btn-surprise wide" data-t="game">Play a car game</button><button type="button" class="btn btn-outline wide" data-t="edit">Change the plan</button>'+(state.meetingPoint?'<p class="hint" style="margin:16px 0 0;">Meeting point: <strong>'+esc(state.meetingPoint)+'</strong></p>':'');
-      $('after-body').innerHTML='<h2>'+(t.done?'What a trip':'Remember this one')+'</h2><p class="hint">'+t.done+' of '+stopsWord(t.total)+' stamped, '+money(b.total)+' total ('+money(b.per)+' per '+b.unit+')</p>';
+      $('during-body').innerHTML='<h2>'+(t.phase==='during'?(t.next?'Next: '+esc(t.next.s.name):t.total?'That’s every stop for today':'A free day'):t.phase==='before'?(t.n===null?'Your trip, once you set off':(t.n===-1?'1 day':-t.n+' days')+' to go'):'Your stops')+'</h2>'+(meetText()&&!t.done?'<p class="check-open">Meet '+esc(meetText())+'</p>':'')+(byDay||'<p class="hint">Add a stop and it will show here on the day.</p>')+'<button type="button" class="btn btn-surprise wide" data-t="game">Play a car game</button><button type="button" class="btn btn-outline wide" data-t="edit">Change the plan</button>'+(state.meetingPoint?'<p class="hint" style="margin:16px 0 0;">If we get separated: <strong>'+esc(state.meetingPoint)+'</strong></p>':'');
+      $('after-body').innerHTML='<h2>'+(t.done?'What a trip':'Remember this one')+'</h2><p class="hint">'+t.done+' of '+stopsWord(t.total)+' stamped'+(on.cost?', '+money(b.total)+' total ('+money(b.per)+' per '+b.unit+')':'')+'</p>';
     }
     function showPanel(kind,id){
       panel=kind;panelId=id||null;var el=$('trip-panel'),h='';
@@ -844,8 +873,13 @@
       el.innerHTML=h?'<div class="container">'+h+'</div>':'';el.classList.toggle('hidden',!h);
       if(h)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});
     }
-    function goStep(n){state.planner.step=Math.max(0,Math.min(STEPS-1,n));save();renderStage();window.scrollTo(0,0);}
-    function openTrip(){stage=null;switchTab('planner');renderStage();}
+    // "9:00 am at Shelly Beach". The first stop is the meeting place unless they name one.
+    function meetText(){
+      var m=state.planner.meet,h=m.time?+m.time.slice(0,2):0,t=m.time?(h%12||12)+m.time.slice(2)+(h<12?' am':' pm'):'',first=trip().all[0],p=m.place.trim()||(t&&first?first.s.name:'');
+      return t&&p?t+' at '+p:t||p;
+    }
+    function openEdit(k){if(k==='pack'){switchTab('checklist');return;}edit=k;stage='before';renderStage();window.scrollTo(0,0);if(k==='name')$('trip-title-input').focus();}
+    function openTrip(){stage=null;edit=null;switchTab('planner');renderStage();}
     function addStop(dayId,p,note){
       var d=state.planner.days.find(function(x){return x.id===dayId;});if(!d||!p)return;
       d.stops.push({id:'st-'+Date.now()+Math.random().toString(36).slice(2,6),name:p.name,note:note||'',done:false});
@@ -860,7 +894,7 @@
       }
       if(!b)return;var a=b.dataset.t;
       if(a==='game')showPanel('game');else if(a==='close')showPanel('');
-      else if(a==='plan')openTrip();else if(a==='edit'){stage='before';state.planner.step=1;renderStage();window.scrollTo(0,0);}
+      else if(a==='plan')openTrip();else if(a==='edit'){stage='before';edit=null;renderStage();window.scrollTo(0,0);}
       else if(a==='save-memory'){var q=findPlace(panelId);if(q)q.note=$('mem-note').value.trim();if(save())toast('Memory saved.','success');showPanel('');renderExplore();renderMemories();}
     }
 
@@ -900,14 +934,14 @@
       (prev||[]).slice(c).forEach(function(d){out[c-1].stops=out[c-1].stops.concat(cl(d.stops||[]));});
       return out;
     }
-    function defBudget(){return{adults:2,kids:0,splitMode:'adults',fuel:15,tolls:0,parking:0,parkKey:'free',food:24};}
+    function defBudget(){return{adults:2,kids:0,splitMode:'adults',fuel:0,tolls:0,parking:0,parkKey:'free',food:0};}
     function calcBudget(b){
       b=b||defBudget();var a=Math.max(1,parseInt(b.adults,10)||1),k=Math.max(0,parseInt(b.kids,10)||0),f=Math.max(0,+b.fuel||0),t=Math.max(0,+b.tolls||0),pk=Math.max(0,+b.parking||0),fd=Math.max(0,+b.food||0),tot=f+t+pk+fd,m=b.splitMode==='everyone'?'everyone':'adults',dv=m==='everyone'?a+k:a;
       return{adults:a,kids:k,mode:m,fuel:f,tolls:t,parking:pk,food:fd,total:tot,per:tot/dv,unit:m==='everyone'?'person':'adult'};
     }
     function defState(){
       var s=nextSat(),pl=cl(DEFS);
-      return{packs:[{id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pl}],activePackId:DEF_PACK,places:pl,planner:{title:'Weekend Escape',albumUrl:'',recap:'',startDate:s,duration:2,foodPlan:'esky',days:buildDays(s,2,[]),budget:defBudget()},archivedTrips:[],checklistMode:'family',meetingPoint:'',welcomeDismissed:false,backupNudgeDismissed:false,checklist:cl(DEF_CHECK),hostChecklist:cl(DEF_HOST)};
+      return{packs:[{id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pl}],activePackId:DEF_PACK,places:pl,planner:{set:{},title:'',meet:{time:'',place:''},albumUrl:'',recap:'',startDate:s,duration:1,foodPlan:'esky',days:buildDays(s,1,[]),budget:defBudget()},archivedTrips:[],checklistMode:'family',meetingPoint:'',welcomeDismissed:false,backupNudgeDismissed:false,checklist:cl(DEF_CHECK),hostChecklist:cl(DEF_HOST)};
     }
 
     var state=defState(), importMode='separate', selR='ALL', selT='ALL', selS='all', fOpen=false, openDr={}, colDay={}, hostOpen=false, stampId=null, heroId=null, heroFar=999;
@@ -935,8 +969,17 @@
       if(!pks.some(function(x){return x.isDefault;}))pks.unshift({id:DEF_PACK,name:'Sydney 100',isDefault:true,places:pks.length?[]:(Array.isArray(src.places)&&src.places.length?src.places.map(normPlace).filter(Boolean):cl(DEFS))});
       pks.forEach(function(pk){if(pk.isDefault){if(!pk.places.length)pk.places=cl(DEFS);pk.places=pk.places.map(function(p){var d=!p.custom&&DEFS.find(function(x){return x.id===p.id;});return d?Object.assign(cl(d),{done:p.done,visitedDate:p.visitedDate,note:p.note}):p;});var have={};pk.places.forEach(function(p){have[p.id]=1;});DEFS.forEach(function(d){if(!have[d.id])pk.places.push(cl(d));});pk.places.sort(function(a,b){var o=function(x){return x.custom?-1:DEFS.findIndex(function(d){return d.id===x.id;});};return o(a)-o(b);});}});
       var pl=src.planner||{},days=cleanDays(pl.days);if(!days.length){pl=b.planner;days=b.planner.days;}var secs=cleanSecs(src.checklist),hosts=objs(src.hostChecklist).filter(function(x){return x.id&&x.title;});
-      state={packs:pks,activePackId:pks.some(function(x){return x.id===src.activePackId;})?src.activePackId:pks[0].id,places:[],planner:{step:Math.max(0,Math.min(4,parseInt(pl.step,10)||0)),title:String(pl.title||''),albumUrl:goodUrl(pl.albumUrl),recap:String(pl.recap||''),startDate:parseISO(pl.startDate)?pl.startDate:'',duration:days.length,foodPlan:FOODS[pl.foodPlan]?pl.foodPlan:'esky',days:days,budget:Object.assign(defBudget(),pl.budget)},archivedTrips:objs(src.archivedTrips).map(function(t){return Object.assign({},t,{title:String(t.title||'Saved trip'),startDate:parseISO(t.startDate)?t.startDate:'',albumUrl:goodUrl(t.albumUrl),recap:String(t.recap||''),days:cleanDays(t.days)});}),checklistMode:src.checklistMode==='individual'?'individual':'family',meetingPoint:String(src.meetingPoint||''),welcomeDismissed:!!src.welcomeDismissed,backupNudgeDismissed:!!src.backupNudgeDismissed,checklist:secs.length?secs:cl(DEF_CHECK),hostChecklist:hosts.length?hosts:cl(DEF_HOST)};
+      state={packs:pks,activePackId:pks.some(function(x){return x.id===src.activePackId;})?src.activePackId:pks[0].id,places:[],planner:{set:{},meet:{time:/^\d\d:\d\d$/.test((pl.meet||{}).time||'')?pl.meet.time:'',place:String((pl.meet||{}).place||'')},title:pl.title==='Weekend Escape'?'':String(pl.title||''),albumUrl:goodUrl(pl.albumUrl),recap:String(pl.recap||''),startDate:parseISO(pl.startDate)?pl.startDate:'',duration:days.length,foodPlan:FOODS[pl.foodPlan]?pl.foodPlan:'esky',days:days,budget:Object.assign(defBudget(),pl.budget)},archivedTrips:objs(src.archivedTrips).map(function(t){return Object.assign({},t,{title:String(t.title||'Saved trip'),startDate:parseISO(t.startDate)?t.startDate:'',albumUrl:goodUrl(t.albumUrl),recap:String(t.recap||''),days:cleanDays(t.days)});}),checklistMode:src.checklistMode==='individual'?'individual':'family',meetingPoint:String(src.meetingPoint||''),welcomeDismissed:!!src.welcomeDismissed,backupNudgeDismissed:!!src.backupNudgeDismissed,checklist:secs.length?secs:cl(DEF_CHECK),hostChecklist:hosts.length?hosts:cl(DEF_HOST)};
       state.places=getPack().places; syncFood();
+      // Which optional answers has the family really given? Older saves had made-up defaults.
+      var P=state.planner,ob=pl.budget&&typeof pl.budget==='object'?pl.budget:{},ps=pl.set;
+      if(ps&&typeof ps==='object')P.set={who:!!ps.who,food:!!ps.food,cost:!!ps.cost};
+      else{
+        var cost=(ob.fuel!=null&&+ob.fuel!==15)||+ob.tolls>0||+ob.parking>0;
+        P.set={who:(ob.adults!=null&&+ob.adults!==2)||+ob.kids>0,food:cost||P.foodPlan!=='esky',cost:cost};
+        if(!cost)P.budget.fuel=0;if(!P.set.food)P.budget.food=0;
+        if(!P.days.some(function(d){return d.stops.length;})){P.days=buildDays(P.startDate,1,[]);P.duration=1;days=P.days;}
+      }
       var tr=trip();if(tr.phase==='after'&&!tr.total){state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,days.length,days);}
     }
     var snap=function(){return JSON.stringify(Object.assign({},state,{places:undefined,packs:state.packs.map(function(pk){return pk.isDefault?Object.assign({},pk,{places:pk.places.filter(function(p){return p.custom||p.done||p.note||p.visitedDate;}).map(function(p){return p.custom?p:{id:p.id,name:p.name,done:p.done,visitedDate:p.visitedDate,note:p.note};})}):pk;})}));};
@@ -973,7 +1016,7 @@
           line=esc('Day '+(t.n+1)+' of '+t.days+', '+t.done+' of '+stopsWord(t.total)+' stamped')+'<div class="phase-track"><div style="width:'+Math.round(t.done/t.total*100)+'%"></div></div>';
           acts=(np?btn('data-here="'+esc(n.id)+'"','We’re here','btn-surprise')+dirBtn(np.name,'btn-primary').replace(' btn-sm',''):btn('data-t="plan"','Open trip','btn-primary'))+games;
         }else{
-          q=t.n===null?t.title:t.title+': '+(t.n===-1?'1 day':-t.n+' days')+' to go';
+          var togo=t.n===null?'':(t.n===-1?'1 day':-t.n+' days')+' to go';q=state.planner.title?state.planner.title+(togo?': '+togo:''):togo||'Your plan';
           name=np?np.name:t.title;left=np?np.region:'';desc=t.total===1?'Your first stop. Add another, or pack the car.':'First of '+stopsWord(t.total)+'.';
           acts=btn('data-t="plan"','Open plan','btn-primary')+games;
         }
@@ -1025,7 +1068,6 @@
 
     function renderBudget(){
       var b=state.planner.budget,c=calcBudget(b);
-      $('budget-header-badge').textContent=money(c.total)+' so far';
       $('b-total-text').textContent='Total: '+money(c.total);
       $('b-per-text').textContent='Per '+c.unit+': '+money(c.per);
       document.querySelectorAll('.preset-btn').forEach(function(btn){
@@ -1034,18 +1076,19 @@
       });
     }
     function renderPlanner(){
+      $('meet-time').value=state.planner.meet.time;$('meet-place').value=state.planner.meet.place;$('meet-place').placeholder=trip().total?trip().all[0].s.name:'Your first stop';
       $('trip-title-input').value=state.planner.title||'';$('trip-album-input').value=state.planner.albumUrl||'';$('trip-recap-input').value=state.planner.recap||'';
       $('trip-start-date').value=state.planner.startDate||'';
       document.querySelectorAll('#trip-duration button').forEach(function(x){x.classList.toggle('active',+x.dataset.n===state.planner.days.length);});$('btn-next-sat').classList.toggle('active',state.planner.startDate===nextSat());$('btn-clear-start-date').classList.toggle('active',!state.planner.startDate);
-      document.querySelectorAll('.food-btn').forEach(function(b){b.classList.toggle('active',b.dataset.food===state.planner.foodPlan);});
+      document.querySelectorAll('.food-btn').forEach(function(b){b.classList.toggle('active',state.planner.set.food&&b.dataset.food===state.planner.foodPlan);});
       var b=state.planner.budget;$('b-adults').value=b.adults;$('b-kids').value=b.kids;$('b-split').value=b.splitMode||'adults';$('b-fuel').value=b.fuel;$('b-tolls').value=b.tolls;$('b-parking').value=b.parking;$('b-food').value=b.food;renderBudget();
       var opts='<option value="">+ Add Stop...</option>'+state.places.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>';}).join('');
       $('days-container').innerHTML=state.planner.days.map(function(d,i){
         var col=!!colDay[d.id],ds=state.planner.startDate?dayDate(addDays(state.planner.startDate,i)):'';
-        return '<div class="boarding-card'+(col?' collapsed':'')+'" data-day-id="'+esc(d.id)+'"><button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="'+!col+'"><span style="display:flex;align-items:center;gap:8px;"><span class="stub-pill">Day '+(i+1)+'</span><span>'+(ds?esc(ds):'Any day')+'</span></span><span style="display:flex;align-items:center;gap:6px;"><span class="pill">'+d.stops.length+'</span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></span></button><div class="boarding-main">'+(d.stops.length?d.stops.map(function(s,si){return'<div class="stop-item" data-day-id="'+esc(d.id)+'" data-stop-id="'+esc(s.id)+'"><div class="stop-index">'+(si+1)+'</div><div class="stop-info"><strong>'+esc(s.name)+'</strong><input type="text" class="stop-note-input" data-paction="stop-note" aria-label="Note for this stop" placeholder="Add a note" value="'+esc(s.note||'')+'"/></div><div style="display:flex;flex-direction:column;"><button type="button" class="mini-icon-btn" data-paction="up" aria-label="Move up">&uarr;</button><button type="button" class="mini-icon-btn" data-paction="down" aria-label="Move down">&darr;</button><button type="button" class="mini-icon-btn" data-paction="rm" aria-label="Remove stop">&times;</button></div></div>';}).join(''):'<div class="day-empty">No stops yet.</div>')+'<select class="select" aria-label="Add a stop" data-paction="pick">'+opts+'</select></div></div>';
+        return '<div class="boarding-card'+(col?' collapsed':'')+'" data-day-id="'+esc(d.id)+'"><button type="button" class="boarding-toggle" data-paction="collapse-day" aria-expanded="'+!col+'"><span style="display:flex;align-items:center;gap:8px;"><span class="stub-pill">Day '+(i+1)+'</span><span>'+(ds?esc(ds):'Any day')+'</span></span><span style="display:flex;align-items:center;gap:6px;"><span class="pill">'+d.stops.length+'</span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></span></button><div class="boarding-main">'+(d.stops.length?d.stops.map(function(s,si){return'<div class="stop-item" data-day-id="'+esc(d.id)+'" data-stop-id="'+esc(s.id)+'"><div class="stop-index">'+(si+1)+'</div><div class="stop-info"><strong>'+esc(s.name)+'</strong><input type="text" class="stop-note-input" data-paction="stop-note" aria-label="Note for this stop" placeholder="Add a note" value="'+esc(s.note||'')+'"/></div><div style="display:flex;flex-direction:column;">'+(si?'<button type="button" class="mini-icon-btn" data-paction="up" aria-label="Move up">&uarr;</button>':'')+(si<d.stops.length-1?'<button type="button" class="mini-icon-btn" data-paction="down" aria-label="Move down">&darr;</button>':'')+'<button type="button" class="mini-icon-btn" data-paction="rm" aria-label="Remove stop">&times;</button></div></div>';}).join(''):'<div class="day-empty">No stops yet.</div>')+'<select class="select" aria-label="Add a stop" data-paction="pick">'+opts+'</select></div></div>';
       }).join('');
       $('past-trips-count').textContent=state.archivedTrips.length;
-      $('past-trips-list').innerHTML=state.archivedTrips.length?state.archivedTrips.map(function(t){var bc=calcBudget(t.budget);return'<div class="past-trip-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>'+esc(t.title)+'</strong> <span class="pill">'+(t.startDate?esc(shortDate(t.startDate)):'Flexible')+'</span> <span class="pill">'+money(bc.total)+'</span></div>'+(t.albumUrl?'<a class="btn btn-ocean btn-xs" target="_blank" rel="noopener noreferrer" href="'+esc(t.albumUrl)+'">Album</a>':'')+'</div>'+(t.recap?'<div style="margin-top:6px;">'+esc(t.recap)+'</div>':'')+'<div style="font-size:.86rem;color:var(--text-muted);margin-top:4px;">'+esc(t.days.reduce(function(a,d){return a.concat(d.stops.map(function(x){return x.name;}));},[]).join(', '))+'</div>'+'</div>';}).join(''):'<div class="day-empty">Your saved trips will live here.</div>';
+      $('past-trips-list').innerHTML=state.archivedTrips.length?state.archivedTrips.map(function(t){var bc=calcBudget(t.budget);return'<div class="past-trip-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>'+esc(t.title)+'</strong> <span class="pill">'+(t.startDate?esc(shortDate(t.startDate)):'Flexible')+'</span>'+(bc.total?' <span class="pill">'+money(bc.total)+'</span>':'')+'</div>'+(t.albumUrl?'<a class="btn btn-ocean btn-xs" target="_blank" rel="noopener noreferrer" href="'+esc(t.albumUrl)+'">Album</a>':'')+'</div>'+(t.recap?'<div style="margin-top:6px;">'+esc(t.recap)+'</div>':'')+'<div style="font-size:.86rem;color:var(--text-muted);margin-top:4px;">'+esc(t.days.reduce(function(a,d){return a.concat(d.stops.map(function(x){return x.name;}));},[]).join(', '))+'</div>'+'</div>';}).join(''):'<div class="day-empty">Your saved trips will live here.</div>';
       renderStage();
     }
     function visCheck(){var o=[];state.checklist.forEach(function(s){s.items.forEach(function(i){if(!(i.familyOnly&&state.checklistMode==='individual'))o.push(i);});});return o;}
@@ -1080,6 +1123,7 @@
     function renderAll(){renderExplore();renderPlanner();renderChecklist();renderMemories();updateCounts();}
     function switchTab(t){
       if(t==='explore')renderExplore();
+      if(t==='planner')renderStage();
       document.querySelectorAll('.tab-btn').forEach(function(b){var a=b.dataset.tab===t;b.classList.toggle('active',a);b.setAttribute('aria-selected',String(a));});
       ['explore','planner','checklist','memories'].forEach(function(k){$('view-'+k).classList.toggle('hidden',k!==t);});
       $('hero').classList.toggle('hidden',t!=='explore');renderBar();window.scrollTo(0,0);
@@ -1100,14 +1144,21 @@
       var i=state.planner.days.findIndex(function(d){return d.stops.length<3;});setPlan(p,i<0?state.planner.days.length-1:i);
     }
     function planText(){
-      var pl=state.planner,b=calcBudget(pl.budget),out=[pl.title||'Our trip',tripDates()||'Date to be decided'];
-      pl.days.forEach(function(d,i){
-        out.push('','Day '+(i+1)+(pl.startDate?', '+dayDate(addDays(pl.startDate,i)):''));
+      var pl=state.planner,b=calcBudget(pl.budget),out=[trip().title,tripDates()||'Date to be decided'];
+      if(meetText())out.push('Meet: '+meetText());
+      var one=pl.days.length===1,only=one&&pl.days[0].stops.length===1&&!pl.title&&!pl.days[0].stops[0].note;
+      // One place on one day is already said by the title and date.
+      if(!only)pl.days.forEach(function(d,i){
+        out.push.apply(out,one?['']:['','Day '+(i+1)+(pl.startDate?', '+dayDate(addDays(pl.startDate,i)):'')]);
         if(!d.stops.length)out.push('Nothing planned yet');
         d.stops.forEach(function(s,n){out.push((n+1)+'. '+s.name+(s.note?' ('+s.note.trim()+')':''));});
       });
-      out.push('','Food: '+FOODS[pl.foodPlan].label,'Cost: '+money(b.total)+' total, '+money(b.per)+' per '+b.unit);
-      if(state.meetingPoint)out.push('Meeting point: '+state.meetingPoint);
+      var more=[];
+      if(pl.set.who)more.push('Coming: '+b.adults+(b.adults===1?' adult':' adults')+(b.kids?', '+b.kids+(b.kids===1?' kid':' kids'):''));
+      if(pl.set.food)more.push('Food: '+FOODS[pl.foodPlan].label);
+      if(pl.set.cost)more.push('Cost: '+money(b.total)+' total, '+money(b.per)+' per '+b.unit);
+      if(state.meetingPoint)more.push('If we get separated: '+state.meetingPoint);
+      if(more.length)out=out.concat('',more);
       return out.join('\n');
     }
     function exportJson(){getPack().places=state.places;var blob=new Blob([JSON.stringify({packs:state.packs,activePackId:state.activePackId,planner:state.planner,archivedTrips:state.archivedTrips,checklistMode:state.checklistMode,meetingPoint:state.meetingPoint,checklist:state.checklist,hostChecklist:state.hostChecklist},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roam-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},10000);toast('Backup exported.','success');}
@@ -1122,7 +1173,7 @@
         $('json-card').classList.add('hidden');
       }catch(e){toast('Invalid JSON file or link.','error');}
     }
-    function archiveTrip(){if(!state.planner.days.some(function(d){return d.stops.length;})){toast('Add a stop first.','error');return;}undoable('Trip saved to Past trips.',function(){state.archivedTrips.unshift({id:'tr-'+Date.now(),title:state.planner.title,albumUrl:state.planner.albumUrl||'',recap:state.planner.recap||'',startDate:state.planner.startDate,days:cl(state.planner.days),foodPlan:state.planner.foodPlan,budget:cl(state.planner.budget)});state.planner.recap='';state.planner.albumUrl='';state.planner.title='';state.planner.step=0;stage='after';state.checklist.concat([{items:state.hostChecklist}]).forEach(function(x){x.items.forEach(function(i){i.checked=false;});});openSec=state.checklist[0].id;state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,state.planner.duration,[]);});}
+    function archiveTrip(){if(!state.planner.days.some(function(d){return d.stops.length;})){toast('Add a stop first.','error');return;}undoable('Trip saved to Past trips.',function(){state.archivedTrips.unshift({id:'tr-'+Date.now(),title:trip().title,albumUrl:state.planner.albumUrl||'',recap:state.planner.recap||'',startDate:state.planner.startDate,days:cl(state.planner.days),foodPlan:state.planner.foodPlan,budget:cl(state.planner.budget)});state.planner.recap='';state.planner.albumUrl='';state.planner.title='';state.planner.set={};state.planner.meet={time:'',place:''};state.planner.budget=defBudget();state.planner.foodPlan='esky';state.planner.duration=1;syncFood();edit=null;stage='after';state.checklist.concat([{items:state.hostChecklist}]).forEach(function(x){x.items.forEach(function(i){i.checked=false;});});openSec=state.checklist[0].id;state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,state.planner.duration,[]);});}
 
     document.addEventListener('DOMContentLoaded',function(){
       load();
@@ -1131,13 +1182,13 @@
       $('add-tags-group').innerHTML=TAGS.map(function(t){return'<label class="tag-check"><input type="checkbox" value="'+esc(t)+'" checked/>'+esc(t)+'</label>';}).join('');
       renderAll();
 
-      document.querySelectorAll('.tab-btn').forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab);};});
+      document.querySelectorAll('.tab-btn').forEach(function(b){b.onclick=function(){edit=null;firstPlan=false;stage=null;switchTab(b.dataset.tab);};});
       $('btn-dismiss-nudge').onclick=function(){state.backupNudgeDismissed=true;save();updateCounts();};
       $('btn-nudge-export').onclick=function(){exportJson();state.backupNudgeDismissed=true;save();updateCounts();};
       $('hero').onclick=function(e){
         var b=e.target.closest('[data-h]');if(!b)return;var a=b.dataset.h;
         if(a==='next'){var pool=state.places.filter(function(p){var m=driveMins(p.driveTime);return !p.done&&!p.careful&&p.id!==heroId&&(heroFar===999||(m!==null&&m<=heroFar));});if(pool.length)heroId=pool[Math.floor(Math.random()*pool.length)].id;renderHero();}
-        else if(a==='go'){var g=findPlace(heroId);if(!g)return;setPlan(g,0);state.planner.step=0;stage='before';switchTab('planner');renderStage();toast(g.name+' is in. Now, when?','success');}
+        else if(a==='go'){var g=findPlace(heroId);if(!g)return;setPlan(g,0);switchTab('planner');firstPlan=true;openEdit('when');toast(g.name+' is in. Now, when?','success');}
       };
       $('btn-toggle-filters').onclick=function(){fOpen=!fOpen;renderExplore();};
       $('far-chips').onclick=function(e){var f=e.target.closest('[data-far]');if(f){heroFar=+f.dataset.far;renderExplore();renderHero();}};
@@ -1171,15 +1222,16 @@
       $('places-container').oninput=function(e){if(e.target.dataset.action==='note'){var p=findPlace(e.target.closest('.place-card').dataset.id);if(p){p.note=e.target.value;save();}}};
       $('places-container').onchange=function(e){var card=e.target.closest('.place-card');if(!card)return;var p=findPlace(card.dataset.id);if(!p)return;if(e.target.dataset.action==='date'){p.visitedDate=e.target.value;save();renderExplore();renderMemories();}else if(e.target.dataset.action==='pick-day'){var v=e.target.value;setPlan(p,state.planner.days.findIndex(function(x){return x.id===v;}));}};
       $('form-add-spot').onsubmit=function(e){e.preventDefault();var n=$('add-name').value.trim(),tg=[];document.querySelectorAll('#add-tags-group input:checked').forEach(function(i){tg.push(i.value);});state.places.unshift(Object.assign(P('c-'+Date.now(),n,$('add-region').value,$('add-drive').value.trim(),$('add-highlight').value.trim(),tg.length?tg:['Families'],['Enjoy the outdoors.'],'Custom spot'),{custom:true}));save();this.reset();$('add-place-card').classList.add('collapsed');renderAll();window.scrollTo(0,0);toast('Added '+n+'. It’s at the top of your list.','success');};
+      $('meet-time').oninput=function(e){state.planner.meet.time=e.target.value;save();};$('meet-place').oninput=function(e){state.planner.meet.place=e.target.value;save();};
       $('trip-title-input').oninput=function(e){state.planner.title=e.target.value;save();renderBar();};$('trip-album-input').oninput=function(e){state.planner.albumUrl=e.target.value.trim();save();};$('trip-recap-input').oninput=function(e){state.planner.recap=e.target.value;save();};
       $('trip-start-date').onchange=function(e){state.planner.startDate=e.target.value;state.planner.days=buildDays(e.target.value,state.planner.days.length,state.planner.days);save();renderPlanner();updateCounts();};
       $('btn-clear-start-date').onclick=function(){state.planner.startDate='';state.planner.days=buildDays('',state.planner.days.length,state.planner.days);save();renderPlanner();updateCounts();};
       $('btn-next-sat').onclick=function(){state.planner.startDate=nextSat();state.planner.days=buildDays(state.planner.startDate,state.planner.days.length,state.planner.days);save();renderPlanner();updateCounts();};
       $('trip-duration').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;state.planner.duration=+b.dataset.n;state.planner.days=buildDays(state.planner.startDate,state.planner.duration,state.planner.days);save();renderPlanner();updateCounts();};
       [['btn-toggle-past','past-trips-card']].forEach(function(x){$(x[0]).onclick=function(){var c=$(x[1]).classList.toggle('collapsed');this.setAttribute('aria-expanded',String(!c));};});
-      document.querySelectorAll('.food-btn').forEach(function(b){b.onclick=function(){var fp=b.dataset.food,ppl=(+state.planner.budget.adults||1)+(+state.planner.budget.kids||0);state.planner.foodPlan=fp;state.planner.budget.food=FOODS[fp].cost*ppl;syncFood();save();renderPlanner();renderChecklist();updateCounts();};});
-      document.querySelectorAll('.preset-btn').forEach(function(b){b.onclick=function(){var k=b.dataset.preset,v=+b.dataset.val;if(k==='park'){state.planner.budget.parking=v;state.planner.budget.parkKey=b.dataset.key||'';}else if(k==='fuel')state.planner.budget.fuel=v;else if(k==='tolls')state.planner.budget.tolls=v;save();renderPlanner();updateCounts();};});
-      ['b-adults','b-kids','b-split','b-fuel','b-tolls','b-parking','b-food'].forEach(function(id){$(id).addEventListener(id==='b-split'?'change':'input',function(){var was=calcBudget(state.planner.budget),each=FOODS[state.planner.foodPlan].cost;if((id==='b-adults'||id==='b-kids')&&was.food===each*(was.adults+was.kids))$('b-food').value=each*((+$('b-adults').value||1)+(+$('b-kids').value||0));state.planner.budget={adults:+$('b-adults').value||1,kids:+$('b-kids').value||0,splitMode:$('b-split').value,fuel:+$('b-fuel').value||0,tolls:+$('b-tolls').value||0,parking:+$('b-parking').value||0,food:+$('b-food').value||0,parkKey:state.planner.budget.parkKey||''};save();renderBudget();renderStage();});});
+      document.querySelectorAll('.food-btn').forEach(function(b){b.onclick=function(){state.planner.set.food=true;var fp=b.dataset.food,ppl=(+state.planner.budget.adults||1)+(+state.planner.budget.kids||0);state.planner.foodPlan=fp;state.planner.budget.food=FOODS[fp].cost*ppl;syncFood();save();renderPlanner();renderChecklist();updateCounts();};});
+      document.querySelectorAll('.preset-btn').forEach(function(b){b.onclick=function(){state.planner.set.cost=true;var k=b.dataset.preset,v=+b.dataset.val;if(k==='park'){state.planner.budget.parking=v;state.planner.budget.parkKey=b.dataset.key||'';}else if(k==='fuel')state.planner.budget.fuel=v;else if(k==='tolls')state.planner.budget.tolls=v;save();renderPlanner();updateCounts();};});
+      ['b-adults','b-kids','b-split','b-fuel','b-tolls','b-parking','b-food'].forEach(function(id){$(id).addEventListener(id==='b-split'?'change':'input',function(){state.planner.set[id==='b-adults'||id==='b-kids'?'who':'cost']=true;var was=calcBudget(state.planner.budget),each=FOODS[state.planner.foodPlan].cost;if((id==='b-adults'||id==='b-kids')&&was.food===each*(was.adults+was.kids))$('b-food').value=each*((+$('b-adults').value||1)+(+$('b-kids').value||0));state.planner.budget={adults:+$('b-adults').value||1,kids:+$('b-kids').value||0,splitMode:$('b-split').value,fuel:+$('b-fuel').value||0,tolls:+$('b-tolls').value||0,parking:+$('b-parking').value||0,food:+$('b-food').value||0,parkKey:state.planner.budget.parkKey||''};save();renderBudget();renderStage();});});
       $('btn-copy-plan').onclick=function(){copyTxt(planText(),'Plan copied!');};
       $('btn-share-wa').onclick=function(){this.href='https://wa.me/?text='+encodeURIComponent(planText());};
       $('btn-archive-trip').onclick=archiveTrip;
@@ -1196,19 +1248,18 @@
       $('host-checklist-container').onclick=function(e){var b=e.target.closest('[data-haction]');if(!b)return;if(b.dataset.haction==='collapse'){hostOpen=!hostOpen;renderChecklist();}else{var id=b.closest('.check-row').dataset.hostId,it=state.hostChecklist.find(function(x){return x.id===id;});if(it){it.checked=!it.checked;save();renderChecklist();}}};
       $('memories').onclick=function(e){var b=e.target.closest('[data-mem]');if(b){var p=findPlace(b.dataset.mem);if(p){switchTab('explore');openDr[p.id]=true;renderExplore();setTimeout(function(){var el=document.querySelector('.place-card[data-id="'+CSS.escape(p.id)+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},40);}}};
       document.addEventListener('click',onTrip);
-      document.querySelectorAll('[data-stage]').forEach(function(b){b.onclick=function(){stage=b.dataset.stage;renderStage();};});
+      document.querySelectorAll('[data-stage]').forEach(function(b){b.onclick=function(){stage=b.dataset.stage;edit=null;renderStage();};});
       document.addEventListener('click',function(e){if(e.target.closest('[data-goto-home]'))switchTab('explore');});
       document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){switchTab(b.dataset.goto);};});
       document.querySelectorAll('[data-bump]').forEach(function(b){b.onclick=function(){var i=$(b.dataset.bump);i.value=Math.max(+i.min,(+i.value||0)+ +b.dataset.by);i.dispatchEvent(new Event('input'));};});
-      $('step-back').onclick=function(){goStep(state.planner.step-1);};
-      $('step-next').onclick=function(){if(state.planner.step===STEPS-1)switchTab('explore');else goStep(state.planner.step+1);};
+      $('step-done').onclick=function(){edit=null;firstPlan=false;renderStage();window.scrollTo(0,0);};
+      document.addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(b)openEdit(b.dataset.edit);});
+      $('btn-share').onclick=function(){var h=$('share-more').classList.toggle('hidden');this.setAttribute('aria-expanded',String(!h));};
+      $('btn-share-any').onclick=function(){navigator.share({title:trip().title,text:planText()}).catch(function(){});};
+      $('btn-past').onclick=function(){stage='after';renderStage();window.scrollTo(0,0);};
       document.addEventListener('visibilitychange',function(){if(!document.hidden)updateCounts();});
     });
   })();
-  </script>
-  <script>
-    // Saves the app on the phone so it opens with no signal.
-    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(function () {});
   </script>
 </body>
 </html>
